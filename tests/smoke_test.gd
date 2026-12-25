@@ -4,6 +4,17 @@ func _initialize() -> void:
 	call_deferred("_run_tests")
 
 func _run_tests() -> void:
+	for sprite_path in [
+		"res://assets/player.svg",
+		"res://assets/wolf.svg",
+		"res://assets/tree.svg",
+		"res://assets/rock.svg",
+		"res://assets/berry_bush.svg",
+		"res://assets/branch.svg"
+	]:
+		assert(ResourceLoader.exists(sprite_path), "Sprite asset must exist: " + sprite_path)
+		assert(load(sprite_path) is Texture2D, "Sprite must import as a texture: " + sprite_path)
+
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	assert(packed != null, "Main scene must load")
 	var game: Node = packed.instantiate()
