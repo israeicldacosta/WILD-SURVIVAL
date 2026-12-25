@@ -27,6 +27,9 @@ func _run_tests() -> void:
 	await process_frame
 
 	assert(game.get("hud") != null, "HUD must be created")
+	game.set("joystick_vector", Vector2.RIGHT)
+	assert(bool(game.call("_is_player_moving")), "Touch movement must activate the player walk animation")
+	game.set("joystick_vector", Vector2.ZERO)
 	assert(is_equal_approx(float(game.call("_hud_scale_for_size", Vector2(720, 1280))), 0.75), "HUD must scale down for portrait/narrow displays")
 	assert(is_equal_approx(float(game.call("_hud_scale_for_size", Vector2(1280, 720))), 4.0 / 3.0), "HUD must scale up for wider displays")
 	var spawned_animals: Array = game.get("wolves")
@@ -150,6 +153,7 @@ func _run_tests() -> void:
 	wolves.clear()
 	wolves.append({"kind": "wolf", "pos": player_position + Vector2(30, 0), "alive": true, "health": 40.0})
 	game.call("_attack")
+	assert(float(game.get("attack_effect_timer")) > 0.0, "A successful attack must trigger a visible hit effect")
 	assert(not bool(wolves[0]["alive"]), "Spear attack must defeat a nearby wolf")
 	assert(int(inventory.get("meat", 0)) == 2, "Defeating a wolf must drop two meat")
 	game.set("hunger", 40.0)
