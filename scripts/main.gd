@@ -27,6 +27,8 @@ var status_label: Label
 var inventory_label: Label
 var clock_label: Label
 var message_label: Label
+var health_bar: ProgressBar
+var hunger_bar: ProgressBar
 var night_overlay: ColorRect
 var joystick_vector := Vector2.ZERO
 var held_dirs := {"up": false, "down": false, "left": false, "right": false}
@@ -220,16 +222,27 @@ func _build_hud() -> void:
 	add_child(hud)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(12, 12)
-	panel.custom_minimum_size = Vector2(265, 92)
+	panel.custom_minimum_size = Vector2(292, 142)
 	hud.add_child(panel)
 	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
 	panel.add_child(column)
 	clock_label = Label.new()
 	inventory_label = Label.new()
 	status_label = Label.new()
+	health_bar = ProgressBar.new()
+	health_bar.custom_minimum_size = Vector2(260, 13)
+	health_bar.max_value = 100
+	health_bar.show_percentage = false
+	hunger_bar = ProgressBar.new()
+	hunger_bar.custom_minimum_size = Vector2(260, 13)
+	hunger_bar.max_value = 100
+	hunger_bar.show_percentage = false
 	column.add_child(clock_label)
 	column.add_child(inventory_label)
 	column.add_child(status_label)
+	column.add_child(health_bar)
+	column.add_child(hunger_bar)
 	message_label = Label.new()
 	message_label.position = Vector2(300, 12)
 	message_label.add_theme_color_override("font_color", Color.WHITE)
@@ -294,8 +307,10 @@ func _set_dir(dir: String, value: bool) -> void:
 func _update_hud() -> void:
 	if not is_instance_valid(clock_label): return
 	clock_label.text = "WILD SURVIVAL  |  " + _time_text() + ("  🌙 NOITE" if _is_night() else "  ☀ DIA")
-	inventory_label.text = "Madeira: %d   Galhos: %d   Pedra: %d" % [inventory.wood, inventory.branch, inventory.stone]
-	status_label.text = "Vida: %d%%   Fome: %d%%   Machado: %s" % [int(health), int(hunger), "SIM" if has_axe else "NÃO"]
+	inventory_label.text = "🪵 %d   Galhos %d   Pedra %d   Frutas %d" % [inventory.wood, inventory.branch, inventory.stone, inventory.berries]
+	status_label.text = "Machado: %s" % ["SIM" if has_axe else "NÃO"]
+	health_bar.value = health
+	hunger_bar.value = hunger
 	message_label.text = message if message_timer > 0 else "Volte para o abrigo antes da noite!"
 
 func _notify(text: String) -> void:
