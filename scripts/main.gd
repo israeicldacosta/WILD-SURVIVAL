@@ -17,6 +17,7 @@ var has_axe := false
 var message := "Explore the forest. Gather materials before nightfall."
 var message_timer := 5.0
 var hud: CanvasLayer
+var world_camera: Camera2D
 var status_label: Label
 var inventory_label: Label
 var clock_label: Label
@@ -27,6 +28,12 @@ var held_dirs := {"up": false, "down": false, "left": false, "right": false}
 
 func _ready() -> void:
 	randomize()
+	world_camera = Camera2D.new()
+	world_camera.position = player_pos
+	world_camera.position_smoothing_enabled = true
+	world_camera.position_smoothing_speed = 6.0
+	add_child(world_camera)
+	world_camera.make_current()
 	_generate_forest()
 	_create_wolves()
 	_build_hud()
@@ -44,6 +51,7 @@ func _process(delta: float) -> void:
 	player_pos += direction * 205.0 * delta
 	player_pos.x = clampf(player_pos.x, 30.0, WORLD_SIZE.x - 30.0)
 	player_pos.y = clampf(player_pos.y, 30.0, WORLD_SIZE.y - 30.0)
+	if is_instance_valid(world_camera): world_camera.position = player_pos
 	_update_wolves(delta)
 	_update_hud()
 	queue_redraw()
