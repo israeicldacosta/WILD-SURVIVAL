@@ -29,6 +29,9 @@ var hunger := 100.0
 var has_axe := false
 var has_spear := false
 var attack_cooldown := 0.0
+var attack_effect_timer := 0.0
+var attack_effect_start := Vector2.ZERO
+var attack_effect_end := Vector2.ZERO
 var game_over := false
 var restart_button: Button
 var message := "Explore the forest. Gather materials before nightfall."
@@ -71,6 +74,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	elapsed += delta
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	attack_effect_timer = maxf(0.0, attack_effect_timer - delta)
 	message_timer = maxf(0.0, message_timer - delta)
 	autosave_timer += delta
 	if autosave_timer >= 10.0:
@@ -236,9 +240,16 @@ func _draw() -> void:
 			var p: Vector2 = wolf.pos
 			var animal_texture: Texture2D = BEAR_SPRITE if wolf.get("kind", "wolf") == "bear" else WOLF_SPRITE
 			var animal_size := Vector2(44, 44) if wolf.get("kind", "wolf") == "bear" else Vector2(36, 36)
-			draw_texture_rect(animal_texture, Rect2(p - animal_size * 0.5, animal_size), false)
+			var animal_bob := sin(elapsed * 8.0 + p.x * 0.03) * 1.5
+			draw_texture_rect(animal_texture, Rect2(p - animal_size * 0.5 + Vector2(0, animal_bob), animal_size), false)
 	# Player
-	draw_texture_rect(PLAYER_SPRITE, Rect2(player_pos - Vector2(20, 20), Vector2(40, 40)), false)
+	var player_bob := sin(elapsed * 13.0) * 2.0 if _is_player_moving() else 0.0
+	draw_texture_rect(PLAYER_SPRITE, Rect2(player_pos - Vector2(20, 20) + Vector2(0, player_bob), Vector2(40, 40)), false)
+	if attack_effect_timer > 0.0:
+		var effect_alpha := clampf(attack_effect_timer / 0.18, 0.0, 1.0)
+		draw_line(attack_effect_start, attack_effect_end, Color(1.0, 0.88, 0.42, effect_alpha), 6.0, true)
+		draw_line(attack_effect_start + Vector2(-4, -7), attack_effect_end + Vector2(-4, -7), Color(1.0, 1.0, 0.82, effect_alpha * 0.8), 2.0, true)
+		draw_circle(attack_effect_end, 7.0 * effect_alpha, Color(1.0, 0.55, 0.2, effect_alpha))
 	# Night ambience darkens the terrain while keeping characters and objects readable.
 	if _is_night():
 		draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color(0.035, 0.045, 0.12, 0.34), true)
@@ -255,7 +266,12 @@ func _draw() -> void:
 			var animal_texture: Texture2D = BEAR_SPRITE if wolf.get("kind", "wolf") == "bear" else WOLF_SPRITE
 			var animal_size := Vector2(44, 44) if wolf.get("kind", "wolf") == "bear" else Vector2(36, 36)
 			draw_texture_rect(animal_texture, Rect2(wolf.pos - animal_size * 0.5, animal_size), false)
-	draw_texture_rect(PLAYER_SPRITE, Rect2(player_pos - Vector2(20, 20), Vector2(40, 40)), false)
+	draw_texture_rect(PLAYER_SPRITE, Rect2(player_pos - Vector2(20, 20) + Vector2(0, player_bob), Vector2(40, 40)), false)
+
+func _is_player_moving() -> bool:
+	if move_input.length() > 0.05 or joystick_vector.length() > 0.05:
+		return true
+	return Input.is_action_pressed("ui_up") or Input.is_action_pressed("ui_down") or Input.is_action_pressed("ui_left") or Input.is_action_pressed("ui_right")
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
@@ -471,6 +487,9 @@ func _attack() -> void:
 		_notify("Nenhum animal ao alcance. Chegue mais perto.")
 		return
 	var target: Dictionary = wolves[target_index]
+	attack_effect_start = player_pos + (target.pos - player_pos).normalized() * 12.0
+	attack_effect_end = target.pos
+	attack_effect_timer = 0.18
 	var damage := 45.0 if has_spear else 12.0
 	target["health"] = maxf(0.0, float(target.get("health", 40.0)) - damage)
 	attack_cooldown = 0.65
