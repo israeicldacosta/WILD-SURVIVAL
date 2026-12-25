@@ -8,12 +8,13 @@ const SAVE_PATH := "user://wild_survival_save.cfg"
 
 var player_pos := Vector2(480, 270)
 var move_input := Vector2.ZERO
-var inventory := {"wood": 0, "branch": 0, "stone": 0}
+var inventory := {"wood": 0, "branch": 0, "stone": 0, "berries": 0}
 var resources: Array[Dictionary] = []
 var structures: Array[Dictionary] = []
 var wolves: Array[Dictionary] = []
 var elapsed := 35.0
 var health := 100.0
+var hunger := 100.0
 var has_axe := false
 var game_over := false
 var restart_button: Button
@@ -66,6 +67,9 @@ func _process(delta: float) -> void:
 	if Input.is_action_pressed("ui_left"): direction.x -= 1.0
 	if Input.is_action_pressed("ui_right"): direction.x += 1.0
 	if direction.length() > 1.0: direction = direction.normalized()
+	hunger = maxf(0.0, hunger - 0.55 * delta)
+	if hunger <= 0.0:
+		health = maxf(0.0, health - 2.5 * delta)
 	player_pos += direction * 205.0 * delta
 	player_pos.x = clampf(player_pos.x, 30.0, WORLD_SIZE.x - 30.0)
 	player_pos.y = clampf(player_pos.y, 30.0, WORLD_SIZE.y - 30.0)
@@ -91,6 +95,9 @@ func _generate_forest() -> void:
 	for i in range(28):
 		var p := Vector2(randf_range(45, WORLD_SIZE.x - 45), randf_range(45, WORLD_SIZE.y - 45))
 		resources.append({"kind": "branch", "pos": p, "alive": true})
+	for i in range(14):
+		var p := Vector2(randf_range(65, WORLD_SIZE.x - 65), randf_range(65, WORLD_SIZE.y - 65))
+		resources.append({"kind": "berry", "pos": p, "alive": true})
 
 func _create_wolves() -> void:
 	for i in range(3):
@@ -136,6 +143,7 @@ func _update_wolves(delta: float) -> void:
 		_notify("Você não sobreviveu à noite. Tente outra estratégia!")
 		if is_instance_valid(restart_button):
 			restart_button.visible = true
+		_save_game()
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color("#456b3b"))
@@ -161,6 +169,11 @@ func _draw() -> void:
 				draw_colored_polygon(PackedVector2Array([p + Vector2(-14, 7), p + Vector2(-8, -9), p + Vector2(7, -13), p + Vector2(16, 3), p + Vector2(8, 11)]), Color("#92999a"))
 			"branch":
 				draw_line(p + Vector2(-8, 5), p + Vector2(9, -5), Color("#a97845"), 5.0)
+			"berry":
+				draw_circle(p, 12, Color("#356b3d"))
+				draw_circle(p + Vector2(-5, -3), 4, Color("#d94b67"))
+				draw_circle(p + Vector2(5, -5), 4, Color("#d94b67"))
+				draw_circle(p + Vector2(2, 4), 4, Color("#d94b67"))
 	for s in structures:
 		var p: Vector2 = s.pos
 		if s.kind == "wall":
@@ -229,6 +242,7 @@ func _build_hud() -> void:
 	_add_button("MACHADO", Vector2(760, 474), Vector2(175, 48), _craft_axe, func(): pass)
 	_add_button("PAREDE", Vector2(575, 474), Vector2(175, 48), _build_wall, func(): pass)
 	_add_button("FOGUEIRA", Vector2(575, 420), Vector2(175, 48), _build_fire, func(): pass)
+	_add_button("COMER", Vector2(575, 366), Vector2(175, 48), _eat_berries, func(): pass)
 	restart_button = Button.new()
 	restart_button.text = "RECOMEÇAR"
 	restart_button.position = Vector2(390, 260)
@@ -240,7 +254,8 @@ func _build_hud() -> void:
 
 func _restart_game() -> void:
 	player_pos = Vector2(480, 270)
-	inventory = {"wood": 0, "branch": 0, "stone": 0}
+	inventory = {"wood": 0, "branch": 0, "stone": 0, "berries": 0}
+	hunger = 100.0
 	structures.clear()
 	resources.clear()
 	wolves.clear()
@@ -280,7 +295,7 @@ func _update_hud() -> void:
 	if not is_instance_valid(clock_label): return
 	clock_label.text = "WILD SURVIVAL  |  " + _time_text() + ("  🌙 NOITE" if _is_night() else "  ☀ DIA")
 	inventory_label.text = "Madeira: %d   Galhos: %d   Pedra: %d" % [inventory.wood, inventory.branch, inventory.stone]
-	status_label.text = "Vida: %d%%   Machado: %s" % [int(health), "SIM" if has_axe else "NÃO"]
+	status_label.text = "Vida: %d%%   Fome: %d%%   Machado: %s" % [int(health), int(hunger), "SIM" if has_axe else "NÃO"]
 	message_label.text = message if message_timer > 0 else "Volte para o abrigo antes da noite!"
 
 func _notify(text: String) -> void:
@@ -318,8 +333,23 @@ func _gather() -> void:
 		"branch":
 			inventory.branch += 2
 			_notify("Galhos coletados: +2.")
+		"berry":
+			inventory.berries += 3
+			_notify("Frutas silvestres coletadas: +3.")
 	resources[index].alive = false
 	_save_game()
+
+func _eat_berries() -> void:
+	if inventory.berries <= 0:
+		_notify("Você não tem frutas. Procure arbustos vermelhos.")
+		return
+	if hunger >= 100.0:
+		_notify("Você não está com fome.")
+		return
+	inventory.berries -= 1
+	hunger = minf(100.0, hunger + 28.0)
+	_save_game()
+	_notify("Você comeu frutas e recuperou um pouco de fome.")
 
 func _craft_axe() -> void:
 	if has_axe:
@@ -358,6 +388,7 @@ func _save_game() -> void:
 	config.set_value("player", "position", player_pos)
 	config.set_value("player", "inventory", inventory)
 	config.set_value("player", "health", health)
+	config.set_value("player", "hunger", hunger)
 	config.set_value("player", "has_axe", has_axe)
 	config.set_value("player", "game_over", game_over)
 	config.set_value("world", "elapsed", elapsed)
@@ -375,6 +406,7 @@ func _load_game() -> void:
 	player_pos = config.get_value("player", "position", player_pos)
 	inventory = config.get_value("player", "inventory", inventory)
 	health = float(config.get_value("player", "health", health))
+	hunger = float(config.get_value("player", "hunger", hunger))
 	has_axe = bool(config.get_value("player", "has_axe", has_axe))
 	game_over = bool(config.get_value("player", "game_over", game_over))
 	elapsed = float(config.get_value("world", "elapsed", elapsed))
