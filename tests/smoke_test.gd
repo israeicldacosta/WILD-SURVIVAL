@@ -111,7 +111,14 @@ func _run_tests() -> void:
 	assert(is_equal_approx(float(game.get("hunger")), 98.0), "Keyboard eating must restore hunger")
 
 	var all_structures: Array = game.get("structures")
-	var fire_position: Vector2 = all_structures[1].pos
+	var fire_position := Vector2.ZERO
+	var found_fire := false
+	for structure in all_structures:
+		if structure.get("kind", "") == "fire":
+			fire_position = structure.pos
+			found_fire = true
+			break
+	assert(found_fire, "Campfire structure must still exist before testing predator repulsion")
 	var wolves: Array = game.get("wolves")
 	wolves.clear()
 	wolves.append({"pos": fire_position + Vector2(20, 0), "alive": true})
