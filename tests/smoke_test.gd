@@ -72,15 +72,16 @@ func _run_tests() -> void:
 	assert(inventory["wood"] == 0 and inventory["branch"] == 0, "Roof must consume five wood and two branches")
 
 	var shelter_test_pos: Vector2 = game.get("player_pos")
+	var shelter_wolves: Array = game.get("wolves")
 	var shelter_structures: Array = game.get("structures")
 	shelter_structures.clear()
 	shelter_structures.append({"kind": "door", "pos": shelter_test_pos + Vector2(42, 0)})
-	wolves.clear()
-	wolves.append({"kind": "wolf", "pos": shelter_test_pos + Vector2(77, 0), "alive": true, "health": 40.0})
+	shelter_wolves.clear()
+	shelter_wolves.append({"kind": "wolf", "pos": shelter_test_pos + Vector2(77, 0), "alive": true, "health": 40.0})
 	game.set("elapsed", 150.0)
-	var wolf_before_door: Vector2 = wolves[0].pos
+	var wolf_before_door: Vector2 = shelter_wolves[0].pos
 	game.call("_update_wolves", 0.1)
-	assert(wolves[0].pos == wolf_before_door, "Closed shelter door must block animal movement")
+	assert(shelter_wolves[0].pos == wolf_before_door, "Closed shelter door must block animal movement")
 
 	var player_position: Vector2 = game.get("player_pos")
 	var resources: Array = game.get("resources")
