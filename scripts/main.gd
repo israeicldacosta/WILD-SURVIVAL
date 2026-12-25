@@ -86,7 +86,7 @@ func _generate_forest() -> void:
 	for i in range(105):
 		var p := Vector2(randf_range(55, WORLD_SIZE.x - 55), randf_range(55, WORLD_SIZE.y - 55))
 		if p.distance_to(player_pos) < 100: continue
-		var kind := ["tree", "tree", "tree", "rock", "branch"][randi_range(0, 4)]
+		var kind: String = ["tree", "tree", "tree", "rock", "branch"][randi_range(0, 4)]
 		resources.append({"kind": kind, "pos": p, "alive": true})
 	for i in range(28):
 		var p := Vector2(randf_range(45, WORLD_SIZE.x - 45), randf_range(45, WORLD_SIZE.y - 45))
