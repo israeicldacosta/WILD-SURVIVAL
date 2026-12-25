@@ -29,3 +29,14 @@ Use this checklist when opening the project in Godot 4.
 - [ ] Test pause/resume and app background/foreground behavior.
 
 > This is a manual QA checklist. The repository code has been updated, but these checks still need to be run in Godot on desktop and Android.
+
+## Save system
+- [ ] Collect an item, close the game, reopen it, and confirm inventory and world state persist.
+- [ ] Build a wall and campfire, reopen the game, and confirm both remain.
+- [ ] Confirm the player position, health, time of day and axe state persist.
+- [ ] Confirm a defeated save opens with the restart button visible.
+- [ ] Restart and confirm a fresh run replaces the previous save.
+
+## Display
+- [ ] Confirm Android launches in landscape orientation.
+- [ ] Confirm camera stops at the forest boundaries.
