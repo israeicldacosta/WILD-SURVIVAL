@@ -1,1 +1,29 @@
-# WILD-SURVIVAL
+# WILD SURVIVAL 🌲
+
+A mobile-first 2D top-down forest survival and base-building game made with **Godot 4**.
+
+## Prototype features
+- Touch-friendly movement and action controls
+- Top-down forest map with trees, rocks and branches
+- Gather wood, stone and branches
+- Inventory counters
+- Craft a basic axe
+- Place wooden barricades and campfires
+- Day/night cycle
+- Wolves become hostile at night
+
+## Run
+1. Install Godot 4.4 or newer.
+2. Clone or download this repository.
+3. Import the folder containing `project.godot`.
+4. Press Play (F6/F5).
+
+## Controls
+- Desktop: WASD or arrow keys to move; E to gather; buttons on the HUD to craft/build.
+- Mobile: on-screen directional pad and action buttons.
+
+## Development
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [agents/TEAM.md](agents/TEAM.md).
+
+## License
+Original source code: MIT. Art/audio from third parties will be included only after license verification.
