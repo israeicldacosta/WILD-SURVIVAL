@@ -14,6 +14,8 @@ var wolves: Array[Dictionary] = []
 var elapsed := 35.0
 var health := 100.0
 var has_axe := false
+var game_over := false
+var restart_button: Button
 var message := "Explore the forest. Gather materials before nightfall."
 var message_timer := 5.0
 var hud: CanvasLayer
@@ -42,6 +44,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	elapsed += delta
 	message_timer = maxf(0.0, message_timer - delta)
+	if game_over:
+		_update_hud()
+		return
 	var direction := move_input + joystick_vector
 	if Input.is_action_pressed("ui_up"): direction.y -= 1.0
 	if Input.is_action_pressed("ui_down"): direction.y += 1.0
@@ -82,13 +87,33 @@ func _update_wolves(delta: float) -> void:
 	for wolf in wolves:
 		if not wolf.alive: continue
 		var p: Vector2 = wolf.pos
-		if _is_night() and p.distance_to(player_pos) < 430.0:
-			p += (player_pos - p).normalized() * 92.0 * delta
-			if p.distance_to(player_pos) < 34.0:
-				health = maxf(0.0, health - 13.0 * delta)
+		var nearest_fire := 99999.0
+		for structure in structures:
+			if structure.kind == "fire":
+				nearest_fire = minf(nearest_fire, p.distance_to(structure.pos))
+		var next_pos := p
+		if _is_night() and p.distance_to(player_pos) < 520.0 and nearest_fire > 145.0:
+			var toward_player := (player_pos - p).normalized()
+			next_pos += toward_player * 92.0 * delta
+			if next_pos.distance_to(player_pos) < 34.0:
+				health = maxf(0.0, health - 18.0 * delta)
 		else:
-			p += Vector2(sin(elapsed + p.x) * 12.0, cos(elapsed + p.y) * 12.0) * delta
-		wolf.pos = p
+			var wander := Vector2(sin(elapsed + p.x), cos(elapsed + p.y)).normalized()
+			next_pos += wander * 18.0 * delta
+		var blocked := false
+		for structure in structures:
+			if structure.kind == "wall" and next_pos.distance_to(structure.pos) < 29.0:
+				blocked = true
+				break
+		if not blocked:
+			wolf.pos = next_pos
+	if health <= 0.0 and not game_over:
+		game_over = true
+		move_input = Vector2.ZERO
+		joystick_vector = Vector2.ZERO
+		_notify("Você não sobreviveu à noite. Tente outra estratégia!")
+		if is_instance_valid(restart_button):
+			restart_button.visible = true
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color("#456b3b"))
@@ -166,6 +191,30 @@ func _build_hud() -> void:
 	_add_button("MACHADO", Vector2(760, 474), Vector2(175, 48), _craft_axe, func(): pass)
 	_add_button("PAREDE", Vector2(575, 474), Vector2(175, 48), _build_wall, func(): pass)
 	_add_button("FOGUEIRA", Vector2(575, 420), Vector2(175, 48), _build_fire, func(): pass)
+	restart_button = Button.new()
+	restart_button.text = "RECOMEÇAR"
+	restart_button.position = Vector2(390, 260)
+	restart_button.custom_minimum_size = Vector2(180, 58)
+	restart_button.size = Vector2(180, 58)
+	restart_button.visible = false
+	restart_button.pressed.connect(_restart_game)
+	hud.add_child(restart_button)
+
+func _restart_game() -> void:
+	player_pos = Vector2(480, 270)
+	inventory = {"wood": 0, "branch": 0, "stone": 0}
+	structures.clear()
+	resources.clear()
+	wolves.clear()
+	elapsed = 35.0
+	health = 100.0
+	has_axe = false
+	game_over = false
+	_generate_forest()
+	_create_wolves()
+	world_camera.position = player_pos
+	restart_button.visible = false
+	_notify("Nova tentativa! Prepare seu abrigo antes da noite.")
 
 func _add_button(caption: String, pos: Vector2, size: Vector2, pressed: Callable, released: Callable) -> void:
 	var b := Button.new()
@@ -192,9 +241,6 @@ func _update_hud() -> void:
 	inventory_label.text = "Madeira: %d   Galhos: %d   Pedra: %d" % [inventory.wood, inventory.branch, inventory.stone]
 	status_label.text = "Vida: %d%%   Machado: %s" % [int(health), "SIM" if has_axe else "NÃO"]
 	message_label.text = message if message_timer > 0 else "Volte para o abrigo antes da noite!"
-	if health <= 0:
-		message = "Você foi derrotado. Reinicie a partida para tentar novamente."
-		message_timer = 2.0
 
 func _notify(text: String) -> void:
 	message = text
