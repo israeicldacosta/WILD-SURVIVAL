@@ -262,6 +262,7 @@ func _build_hud() -> void:
 	panel.position = Vector2(12, 12)
 	panel.custom_minimum_size = Vector2(292, 142)
 	hud.add_child(panel)
+	_register_hud_layout(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	panel.add_child(column)
