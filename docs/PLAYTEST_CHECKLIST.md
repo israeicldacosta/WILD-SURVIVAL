@@ -66,3 +66,10 @@ Use this checklist when opening the project in Godot 4.
 
 - [ ] Open a nearby door with the ABRIR/FECHAR button and confirm animals can pass.
 - [ ] Close the door again and confirm it blocks animals.
+
+
+## Character animation and combat feedback
+- [ ] Move with the touch pad and confirm the survivor has a subtle walking bob.
+- [ ] Confirm wolves and bears have idle/movement bobbing during day and night.
+- [ ] Attack an animal and confirm the slash and impact flash are visible.
+- [ ] Confirm the attack effect fades quickly and does not remain on screen.
