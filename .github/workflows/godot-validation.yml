@@ -44,3 +44,46 @@ jobs:
           if grep -E "SCRIPT ERROR|Parse Error|ERROR:" /tmp/godot-run.log; then
             exit 1
           fi
+
+
+  android-apk:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android platform tools
+        shell: bash
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Godot 4.4.1 and Android export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: true
+      - name: Configure Godot Android SDK paths
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          printf '[export]\\nandroid/android_sdk_path="%s"\\nandroid/java_sdk_path="%s"\\n' "$ANDROID_HOME" "$JAVA_HOME" > "$HOME/.config/godot/editor_settings-4.tres"
+      - name: Export Android debug APK
+        shell: bash
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/WildSurvival-debug.apk
+          test -s build/WildSurvival-debug.apk
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WILD-SURVIVAL-Android-debug
+          path: build/WildSurvival-debug.apk
+          if-no-files-found: error
