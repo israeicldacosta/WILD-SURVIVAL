@@ -90,6 +90,21 @@ func _run_tests() -> void:
 	var bear_end: Vector2 = wolves[0].pos
 	assert(bear_end.distance_to(player_position) < bear_start.distance_to(player_position), "Bear must pursue player at night")
 
+	inventory["branch"] = 3
+	inventory["stone"] = 2
+	game.call("_craft_spear")
+	assert(bool(game.get("has_spear")), "Crafting must unlock the spear")
+	assert(inventory["branch"] == 0 and inventory["stone"] == 0, "Spear crafting must consume materials")
+	wolves.clear()
+	wolves.append({"kind": "wolf", "pos": player_position + Vector2(30, 0), "alive": true, "health": 40.0})
+	game.call("_attack")
+	assert(not bool(wolves[0]["alive"]), "Spear attack must defeat a nearby wolf")
+	assert(int(inventory.get("meat", 0)) == 2, "Defeating a wolf must drop two meat")
+	game.set("hunger", 40.0)
+	game.call("_eat_meat")
+	assert(int(inventory["meat"]) == 1, "Eating meat must consume one piece")
+	assert(is_equal_approx(float(game.get("hunger")), 80.0), "Eating meat must restore 40 hunger")
+
 	game.call("_save_game")
 	game.set("health", 12.0)
 	game.call("_load_game")
