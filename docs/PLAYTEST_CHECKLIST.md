@@ -1,0 +1,31 @@
+# Playtest checklist
+
+Use this checklist when opening the project in Godot 4.
+
+## Core loop
+- [ ] Player moves with keyboard arrows / WASD and mobile direction buttons.
+- [ ] Camera follows the player without leaving the world bounds.
+- [ ] Resource collection only works within interaction range.
+- [ ] Trees require the improvised axe.
+- [ ] Axe crafting consumes 2 branches and 2 stones.
+- [ ] Walls consume 3 wood and block wolves.
+- [ ] Campfires consume 2 wood and 2 branches and repel nearby wolves.
+- [ ] Day/night cycle changes the threat level.
+- [ ] Wolves pursue the player at night and damage on contact.
+- [ ] Health reaching zero freezes movement and shows the restart button.
+- [ ] Restart restores health, inventory, resources, wolves and structures.
+
+## Mobile usability
+- [ ] Test on a narrow portrait screen and a landscape screen.
+- [ ] Confirm all action buttons remain visible and tappable.
+- [ ] Hold each direction button; confirm movement stops on release.
+- [ ] Confirm buttons do not cover the health / inventory information.
+- [ ] Check text size and contrast on a phone.
+
+## Stability
+- [ ] Run the project and inspect the Godot debugger for parser/runtime errors.
+- [ ] Play for at least two complete day/night cycles.
+- [ ] Build and install an Android debug APK.
+- [ ] Test pause/resume and app background/foreground behavior.
+
+> This is a manual QA checklist. The repository code has been updated, but these checks still need to be run in Godot on desktop and Android.
