@@ -38,6 +38,8 @@ Every push to `main` and pull request runs Godot 4.4.1 in headless mode. The wor
 
 See [the latest validation run](https://github.com/israeicldacosta/WILD-SURVIVAL/actions/workflows/godot-validation.yml).
 
+The workflow also exports an Android debug APK after gameplay validation succeeds. Download it from the **WILD-SURVIVAL-Android-debug** artifact in the successful GitHub Actions run. The Android package ID is `com.israel.wildsurvival`; the build targets ARM64 and launches in landscape orientation.
+
 ## Pixel art assets
 The first original pixel-art set is stored in `assets/`:
 - `player.svg` — survivor character
