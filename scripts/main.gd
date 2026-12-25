@@ -25,6 +25,8 @@ var elapsed := 35.0
 var health := 100.0
 var hunger := 100.0
 var has_axe := false
+var has_spear := false
+var attack_cooldown := 0.0
 var game_over := false
 var restart_button: Button
 var message := "Explore the forest. Gather materials before nightfall."
@@ -64,6 +66,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	message_timer = maxf(0.0, message_timer - delta)
 	autosave_timer += delta
 	if autosave_timer >= 10.0:
@@ -106,6 +109,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_build_fire()
 		KEY_C:
 			_eat_berries()
+		KEY_V:
+			_craft_spear()
+		KEY_X:
+			_attack()
 
 func _is_night() -> bool:
 	return fposmod(elapsed, DAY_LENGTH) >= DAY_LENGTH * 0.62
@@ -130,8 +137,8 @@ func _generate_forest() -> void:
 
 func _create_wolves() -> void:
 	for i in range(3):
-		wolves.append({"kind": "wolf", "pos": Vector2(randf_range(850, 1900), randf_range(250, 1200)), "alive": true})
-	wolves.append({"kind": "bear", "pos": Vector2(randf_range(1500, 2050), randf_range(950, 1380)), "alive": true})
+		wolves.append({"kind": "wolf", "pos": Vector2(randf_range(850, 1900), randf_range(250, 1200)), "alive": true, "health": 40.0})
+	wolves.append({"kind": "bear", "pos": Vector2(randf_range(1500, 2050), randf_range(950, 1380)), "alive": true, "health": 100.0})
 
 func _update_wolves(delta: float) -> void:
 	for wolf in wolves:
@@ -271,6 +278,9 @@ func _build_hud() -> void:
 	_add_button("PAREDE", Vector2(575, 474), Vector2(175, 48), _build_wall, func(): pass)
 	_add_button("FOGUEIRA", Vector2(575, 420), Vector2(175, 48), _build_fire, func(): pass)
 	_add_button("COMER", Vector2(575, 366), Vector2(175, 48), _eat_berries, func(): pass)
+	_add_button("LANÇA", Vector2(390, 474), Vector2(175, 48), _craft_spear, func(): pass)
+	_add_button("ATACAR", Vector2(390, 420), Vector2(175, 48), _attack, func(): pass)
+	_add_button("CARNE", Vector2(390, 366), Vector2(175, 48), _eat_meat, func(): pass)
 	restart_button = Button.new()
 	restart_button.text = "RECOMEÇAR"
 	restart_button.position = Vector2(390, 260)
@@ -290,6 +300,8 @@ func _restart_game() -> void:
 	elapsed = 35.0
 	health = 100.0
 	has_axe = false
+	has_spear = false
+	attack_cooldown = 0.0
 	game_over = false
 	held_dirs = {"up": false, "down": false, "left": false, "right": false}
 	joystick_vector = Vector2.ZERO
@@ -322,8 +334,8 @@ func _set_dir(dir: String, value: bool) -> void:
 func _update_hud() -> void:
 	if not is_instance_valid(clock_label): return
 	clock_label.text = "WILD SURVIVAL  |  " + _time_text() + ("  🌙 NOITE" if _is_night() else "  ☀ DIA")
-	inventory_label.text = "🪵 %d   Galhos %d   Pedra %d   Frutas %d" % [inventory.wood, inventory.branch, inventory.stone, inventory.berries]
-	status_label.text = "Machado: %s" % ["SIM" if has_axe else "NÃO"]
+	inventory_label.text = "🪵 %d   Galhos %d   Pedra %d   Frutas %d   Carne %d" % [inventory.wood, inventory.branch, inventory.stone, inventory.berries, inventory.get("meat", 0)]
+	status_label.text = "Machado: %s | Lança: %s" % ["SIM" if has_axe else "NÃO", "SIM" if has_spear else "NÃO"]
 	health_bar.value = health
 	hunger_bar.value = hunger
 	message_label.text = message if message_timer > 0 else "Volte para o abrigo antes da noite!"
@@ -381,6 +393,60 @@ func _eat_berries() -> void:
 	_save_game()
 	_notify("Você comeu frutas e recuperou um pouco de fome.")
 
+func _craft_spear() -> void:
+	if has_spear:
+		_notify("Você já possui uma lança.")
+	elif inventory.branch >= 3 and inventory.stone >= 2:
+		inventory.branch -= 3
+		inventory.stone -= 2
+		has_spear = true
+		_save_game()
+		_notify("Lança improvisada fabricada! Use ATACAR perto de um animal.")
+	else:
+		_notify("Lança: precisa de 3 galhos e 2 pedras.")
+
+func _attack() -> void:
+	if attack_cooldown > 0.0:
+		_notify("Aguarde um instante para atacar novamente.")
+		return
+	var target_index := -1
+	var target_distance := 88.0
+	for i in range(wolves.size()):
+		if not wolves[i].get("alive", false):
+			continue
+		var distance: float = player_pos.distance_to(wolves[i].pos)
+		if distance < target_distance:
+			target_distance = distance
+			target_index = i
+	if target_index < 0:
+		_notify("Nenhum animal ao alcance. Chegue mais perto.")
+		return
+	var target: Dictionary = wolves[target_index]
+	var damage := 45.0 if has_spear else 12.0
+	target["health"] = maxf(0.0, float(target.get("health", 40.0)) - damage)
+	attack_cooldown = 0.65
+	if target["health"] <= 0.0:
+		target["alive"] = false
+		inventory["meat"] = int(inventory.get("meat", 0)) + (3 if target.get("kind", "wolf") == "bear" else 2)
+		_notify("Animal derrotado! Você coletou carne.")
+	else:
+		_notify("Acertou o animal! Vida restante: %d" % int(target["health"]))
+	_save_game()
+	queue_redraw()
+
+func _eat_meat() -> void:
+	var meat_count := int(inventory.get("meat", 0))
+	if meat_count <= 0:
+		_notify("Você não tem carne.")
+		return
+	if hunger >= 100.0:
+		_notify("Você não está com fome.")
+		return
+	inventory["meat"] = meat_count - 1
+	hunger = minf(100.0, hunger + 40.0)
+	_save_game()
+	_notify("Carne consumida: +40 de fome.")
+
 func _craft_axe() -> void:
 	if has_axe:
 		_notify("Você já possui um machado.")
@@ -420,6 +486,7 @@ func _save_game() -> void:
 	config.set_value("player", "health", health)
 	config.set_value("player", "hunger", hunger)
 	config.set_value("player", "has_axe", has_axe)
+	config.set_value("player", "has_spear", has_spear)
 	config.set_value("player", "game_over", game_over)
 	config.set_value("world", "elapsed", elapsed)
 	config.set_value("world", "resources", resources)
@@ -438,12 +505,13 @@ func _load_game() -> void:
 	player_pos.y = clampf(player_pos.y, 30.0, WORLD_SIZE.y - 30.0)
 	inventory = config.get_value("player", "inventory", inventory)
 	# Migrate older save files created before food was introduced.
-	for item_key in ["wood", "branch", "stone", "berries"]:
+	for item_key in ["wood", "branch", "stone", "berries", "meat"]:
 		if not inventory.has(item_key):
 			inventory[item_key] = 0
 	health = clampf(float(config.get_value("player", "health", health)), 0.0, 100.0)
 	hunger = clampf(float(config.get_value("player", "hunger", hunger)), 0.0, 100.0)
 	has_axe = bool(config.get_value("player", "has_axe", has_axe))
+	has_spear = bool(config.get_value("player", "has_spear", has_spear))
 	game_over = bool(config.get_value("player", "game_over", game_over))
 	elapsed = float(config.get_value("world", "elapsed", elapsed))
 	var saved_resources: Variant = config.get_value("world", "resources", resources)
@@ -462,5 +530,6 @@ func _load_game() -> void:
 		for item in saved_wolves:
 			if item is Dictionary:
 				if not item.has("kind"): item["kind"] = "wolf"
+				if not item.has("health"): item["health"] = 40.0 if item["kind"] == "wolf" else 100.0
 				wolves.append(item)
 	world_camera.position = player_pos
