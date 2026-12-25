@@ -42,5 +42,7 @@ The first original pixel-art set is stored in `assets/`:
 - `rock.svg` — stone resource
 - `branch.svg` — wood branch
 - `berry_bush.svg` — food source
+- `campfire.svg` — defensive light source
+- `wall.svg` — wooden barricade
 
 The SVGs use crisp-edged pixel-style shapes and are loaded as in-game textures. Gameplay smoke tests verify that each asset imports successfully.
