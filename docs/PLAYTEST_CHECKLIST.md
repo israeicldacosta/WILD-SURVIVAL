@@ -73,3 +73,10 @@ Use this checklist when opening the project in Godot 4.
 - [ ] Confirm wolves and bears have idle/movement bobbing during day and night.
 - [ ] Attack an animal and confirm the slash and impact flash are visible.
 - [ ] Confirm the attack effect fades quickly and does not remain on screen.
+
+
+## Healing and recovery
+- [ ] Craft a bandage using 2 berries and 2 branches.
+- [ ] Confirm crafting consumes the required ingredients.
+- [ ] Use a bandage below full health and confirm it restores up to 35 health without exceeding 100.
+- [ ] Confirm bandage count persists after saving and loading.
