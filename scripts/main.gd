@@ -127,6 +127,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_build_roof()
 		KEY_H:
 			_toggle_nearest_door()
+		KEY_B:
+			_craft_bandage()
+		KEY_N:
+			_use_bandage()
 
 func _is_night() -> bool:
 	return fposmod(elapsed, DAY_LENGTH) >= DAY_LENGTH * 0.62
@@ -326,6 +330,8 @@ func _build_hud() -> void:
 	_add_button("PORTA", Vector2(205, 474), Vector2(175, 48), _build_door, func(): pass)
 	_add_button("TELHADO", Vector2(205, 420), Vector2(175, 48), _build_roof, func(): pass)
 	_add_button("ABRIR/FECHAR", Vector2(205, 366), Vector2(175, 48), _toggle_nearest_door, func(): pass)
+	_add_button("CURATIVO", Vector2(205, 312), Vector2(175, 48), _craft_bandage, func(): pass)
+	_add_button("USAR CURATIVO", Vector2(390, 312), Vector2(175, 48), _use_bandage, func(): pass)
 	restart_button = Button.new()
 	restart_button.text = "RECOMEÇAR"
 	restart_button.position = Vector2(390, 260)
@@ -406,7 +412,7 @@ func _update_hud() -> void:
 	if not is_instance_valid(clock_label): return
 	clock_label.text = "WILD SURVIVAL  |  " + _time_text() + ("  🌙 NOITE" if _is_night() else "  ☀ DIA")
 	inventory_label.text = "🪵 %d   Galhos %d   Pedra %d   Frutas %d   Carne %d" % [inventory.wood, inventory.branch, inventory.stone, inventory.berries, inventory.get("meat", 0)]
-	status_label.text = "Machado: %s | Lança: %s" % ["SIM" if has_axe else "NÃO", "SIM" if has_spear else "NÃO"]
+	status_label.text = "Machado: %s | Lança: %s | Curativos: %d" % ["SIM" if has_axe else "NÃO", "SIM" if has_spear else "NÃO", int(inventory.get("bandages", 0))]
 	health_bar.value = health
 	hunger_bar.value = hunger
 	message_label.text = message if message_timer > 0 else "Volte para o abrigo antes da noite!"
@@ -463,6 +469,29 @@ func _eat_berries() -> void:
 	hunger = minf(100.0, hunger + 28.0)
 	_save_game()
 	_notify("Você comeu frutas e recuperou um pouco de fome.")
+
+func _craft_bandage() -> void:
+	if inventory.get("berries", 0) < 2 or inventory.get("branch", 0) < 2:
+		_notify("Curativo: precisa de 2 frutas e 2 galhos.")
+		return
+	inventory["berries"] -= 2
+	inventory["branch"] -= 2
+	inventory["bandages"] = int(inventory.get("bandages", 0)) + 1
+	_save_game()
+	_notify("Curativo improvisado fabricado! Use USAR CURATIVO para recuperar vida.")
+
+func _use_bandage() -> void:
+	var bandages := int(inventory.get("bandages", 0))
+	if bandages <= 0:
+		_notify("Você não tem curativos. Fabrique um com frutas e galhos.")
+		return
+	if health >= 100.0:
+		_notify("Sua vida já está cheia.")
+		return
+	inventory["bandages"] = bandages - 1
+	health = minf(100.0, health + 35.0)
+	_save_game()
+	_notify("Curativo usado: +35 de vida.")
 
 func _craft_spear() -> void:
 	if has_spear:
@@ -617,7 +646,7 @@ func _load_game() -> void:
 	player_pos.y = clampf(player_pos.y, 30.0, WORLD_SIZE.y - 30.0)
 	inventory = config.get_value("player", "inventory", inventory)
 	# Migrate older save files created before food was introduced.
-	for item_key in ["wood", "branch", "stone", "berries", "meat"]:
+	for item_key in ["wood", "branch", "stone", "berries", "meat", "bandages"]:
 		if not inventory.has(item_key):
 			inventory[item_key] = 0
 	health = clampf(float(config.get_value("player", "health", health)), 0.0, 100.0)
