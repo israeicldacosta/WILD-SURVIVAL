@@ -34,6 +34,10 @@ func _ready() -> void:
 	world_camera.position = player_pos
 	world_camera.position_smoothing_enabled = true
 	world_camera.position_smoothing_speed = 6.0
+	world_camera.limit_left = 0
+	world_camera.limit_top = 0
+	world_camera.limit_right = int(WORLD_SIZE.x)
+	world_camera.limit_bottom = int(WORLD_SIZE.y)
 	add_child(world_camera)
 	world_camera.make_current()
 	_generate_forest()
