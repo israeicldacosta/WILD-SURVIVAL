@@ -265,8 +265,14 @@ func _draw() -> void:
 		if wolf.alive:
 			var animal_texture: Texture2D = BEAR_SPRITE if wolf.get("kind", "wolf") == "bear" else WOLF_SPRITE
 			var animal_size := Vector2(44, 44) if wolf.get("kind", "wolf") == "bear" else Vector2(36, 36)
-			draw_texture_rect(animal_texture, Rect2(wolf.pos - animal_size * 0.5, animal_size), false)
+			var animal_bob := sin(elapsed * 8.0 + wolf.pos.x * 0.03) * 1.5
+			draw_texture_rect(animal_texture, Rect2(wolf.pos - animal_size * 0.5 + Vector2(0, animal_bob), animal_size), false)
 	draw_texture_rect(PLAYER_SPRITE, Rect2(player_pos - Vector2(20, 20) + Vector2(0, player_bob), Vector2(40, 40)), false)
+	if attack_effect_timer > 0.0:
+		var effect_alpha := clampf(attack_effect_timer / 0.18, 0.0, 1.0)
+		draw_line(attack_effect_start, attack_effect_end, Color(1.0, 0.88, 0.42, effect_alpha), 6.0, true)
+		draw_line(attack_effect_start + Vector2(-4, -7), attack_effect_end + Vector2(-4, -7), Color(1.0, 1.0, 0.82, effect_alpha * 0.8), 2.0, true)
+		draw_circle(attack_effect_end, 7.0 * effect_alpha, Color(1.0, 0.55, 0.2, effect_alpha))
 
 func _is_player_moving() -> bool:
 	if move_input.length() > 0.05 or joystick_vector.length() > 0.05:
