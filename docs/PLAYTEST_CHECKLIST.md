@@ -56,3 +56,10 @@ Use this checklist when opening the project in Godot 4.
 - [ ] Build a roof with 5 wood and 2 branches.
 - [ ] Confirm walls, doors and roofs remain after saving and reloading.
 - [ ] Confirm door and roof sprites remain visible at night.
+
+
+## Mobile display playtest
+- [ ] Check HUD at 960×540 landscape.
+- [ ] Check HUD on a narrow Android landscape screen.
+- [ ] Confirm action buttons remain visible and touchable after scaling.
+- [ ] Rotate or resize the game window and confirm the HUD recenters.
