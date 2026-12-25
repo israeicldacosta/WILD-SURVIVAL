@@ -26,6 +26,15 @@ jobs:
           if grep -E "SCRIPT ERROR|Parse Error|ERROR:" /tmp/godot-import.log; then
             exit 1
           fi
+      - name: Run gameplay smoke tests
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --script res://tests/smoke_test.gd 2>&1 | tee /tmp/godot-tests.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:|Assertion failed" /tmp/godot-tests.log; then
+            exit 1
+          fi
+          grep "WILD SURVIVAL SMOKE TESTS: PASS" /tmp/godot-tests.log
       - name: Run game headlessly
         shell: bash
         run: |
