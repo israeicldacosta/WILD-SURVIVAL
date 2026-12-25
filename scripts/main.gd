@@ -5,6 +5,12 @@ const WORLD_SIZE := Vector2(2200, 1500)
 const DAY_LENGTH := 180.0
 const INTERACT_RANGE := 78.0
 const SAVE_PATH := "user://wild_survival_save.cfg"
+const PLAYER_SPRITE: Texture2D = preload("res://assets/player.svg")
+const WOLF_SPRITE: Texture2D = preload("res://assets/wolf.svg")
+const TREE_SPRITE: Texture2D = preload("res://assets/tree.svg")
+const ROCK_SPRITE: Texture2D = preload("res://assets/rock.svg")
+const BERRY_SPRITE: Texture2D = preload("res://assets/berry_bush.svg")
+const BRANCH_SPRITE: Texture2D = preload("res://assets/branch.svg")
 
 var player_pos := Vector2(480, 270)
 var move_input := Vector2.ZERO
@@ -163,19 +169,13 @@ func _draw() -> void:
 		var p: Vector2 = node.pos
 		match node.kind:
 			"tree":
-				draw_circle(p + Vector2(0, 12), 22, Color("#284b2c"))
-				draw_circle(p, 19, Color("#28613a"))
-				draw_circle(p + Vector2(-6, -5), 11, Color("#347b43"))
-				draw_rect(Rect2(p.x - 4, p.y + 10, 8, 17), Color("#755034"))
+				draw_texture_rect(TREE_SPRITE, Rect2(p - Vector2(24, 24), Vector2(48, 48)), false)
 			"rock":
-				draw_colored_polygon(PackedVector2Array([p + Vector2(-14, 7), p + Vector2(-8, -9), p + Vector2(7, -13), p + Vector2(16, 3), p + Vector2(8, 11)]), Color("#92999a"))
+				draw_texture_rect(ROCK_SPRITE, Rect2(p - Vector2(16, 16), Vector2(32, 32)), false)
 			"branch":
-				draw_line(p + Vector2(-8, 5), p + Vector2(9, -5), Color("#a97845"), 5.0)
+				draw_texture_rect(BRANCH_SPRITE, Rect2(p - Vector2(16, 8), Vector2(32, 16)), false)
 			"berry":
-				draw_circle(p, 12, Color("#356b3d"))
-				draw_circle(p + Vector2(-5, -3), 4, Color("#d94b67"))
-				draw_circle(p + Vector2(5, -5), 4, Color("#d94b67"))
-				draw_circle(p + Vector2(2, 4), 4, Color("#d94b67"))
+				draw_texture_rect(BERRY_SPRITE, Rect2(p - Vector2(16, 16), Vector2(32, 32)), false)
 	for s in structures:
 		var p: Vector2 = s.pos
 		if s.kind == "wall":
@@ -187,16 +187,9 @@ func _draw() -> void:
 	for wolf in wolves:
 		if wolf.alive:
 			var p: Vector2 = wolf.pos
-			draw_circle(p, 13, Color("#55515a"))
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-10, -8), p + Vector2(-8, -19), p + Vector2(-1, -9)]), Color("#55515a"))
-			draw_colored_polygon(PackedVector2Array([p + Vector2(3, -9), p + Vector2(11, -18), p + Vector2(11, -5)]), Color("#55515a"))
-			draw_circle(p + Vector2(-4, -2), 2, Color("#e6c46c"))
-			draw_circle(p + Vector2(4, -2), 2, Color("#e6c46c"))
+			draw_texture_rect(WOLF_SPRITE, Rect2(p - Vector2(18, 18), Vector2(36, 36)), false)
 	# Player
-	draw_circle(player_pos + Vector2(0, 7), 12, Color("#25352a"))
-	draw_circle(player_pos, 11, Color("#e3b28a"))
-	draw_rect(Rect2(player_pos.x - 8, player_pos.y - 2, 16, 15), Color("#3c6680"))
-	draw_circle(player_pos + Vector2(-4, -2), 1.5, Color("#222222"))
+	draw_texture_rect(PLAYER_SPRITE, Rect2(player_pos - Vector2(20, 20), Vector2(40, 40)), false)
 	# Night ambience darkens the terrain while keeping characters and objects readable.
 	if _is_night():
 		draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color(0.035, 0.045, 0.12, 0.34), true)
@@ -210,12 +203,8 @@ func _draw() -> void:
 			draw_circle(p, 9, Color("#ffd36a"))
 	for wolf in wolves:
 		if wolf.alive:
-			draw_circle(wolf.pos, 13, Color("#55515a"))
-			draw_circle(wolf.pos + Vector2(-4, -2), 2, Color("#e6c46c"))
-			draw_circle(wolf.pos + Vector2(4, -2), 2, Color("#e6c46c"))
-	draw_circle(player_pos + Vector2(0, 7), 12, Color("#25352a"))
-	draw_circle(player_pos, 11, Color("#e3b28a"))
-	draw_rect(Rect2(player_pos.x - 8, player_pos.y - 2, 16, 15), Color("#3c6680"))
+			draw_texture_rect(WOLF_SPRITE, Rect2(wolf.pos - Vector2(18, 18), Vector2(36, 36)), false)
+	draw_texture_rect(PLAYER_SPRITE, Rect2(player_pos - Vector2(20, 20), Vector2(40, 40)), false)
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
