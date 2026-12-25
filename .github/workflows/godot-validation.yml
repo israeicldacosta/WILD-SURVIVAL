@@ -10,6 +10,7 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,7 +31,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          godot --headless --path . --script res://tests/smoke_test.gd 2>&1 | tee /tmp/godot-tests.log
+          timeout 90s godot --headless --path . --script res://tests/smoke_test.gd 2>&1 | tee /tmp/godot-tests.log
           if grep -E "SCRIPT ERROR|Parse Error|ERROR:|Assertion failed" /tmp/godot-tests.log; then
             exit 1
           fi
