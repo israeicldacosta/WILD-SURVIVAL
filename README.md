@@ -7,7 +7,8 @@ A mobile-first 2D top-down forest survival and base-building game made with **Go
 - Top-down forest map with trees, rocks and branches
 - Gather wood, stone and branches
 - Inventory counters
-- Craft a basic axe
+- Craft a basic axe and a spear
+- Fight wolves and bears, collect meat, and eat to restore hunger
 - Place wooden barricades and campfires
 - Day/night cycle
 - Wolves and bears become hostile at night; bears are slower but hit harder
@@ -19,7 +20,7 @@ A mobile-first 2D top-down forest survival and base-building game made with **Go
 4. Press Play (F6/F5).
 
 ## Controls
-- Desktop: WASD or arrow keys to move; E to gather, Q to craft the axe, R to build a wall, F to build a campfire and C to eat. HUD buttons are also available.
+- Desktop: WASD or arrow keys to move; E to gather, Q to craft the axe, R to build a wall, F to build a campfire and C to eat berries, V to craft a spear, X to attack, and HUD buttons are also available.
 - Mobile: on-screen directional pad and action buttons.
 
 ## Development
