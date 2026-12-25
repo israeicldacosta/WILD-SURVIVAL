@@ -121,6 +121,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_build_door()
 		KEY_T:
 			_build_roof()
+		KEY_H:
+			_toggle_nearest_door()
 
 func _is_night() -> bool:
 	return fposmod(elapsed, DAY_LENGTH) >= DAY_LENGTH * 0.62
@@ -185,7 +187,7 @@ func _update_wolves(delta: float) -> void:
 			next_pos += wander * 18.0 * delta
 		var blocked := false
 		for structure in structures:
-			if structure.kind in ["wall", "door"] and next_pos.distance_to(structure.pos) < 29.0:
+			if (structure.kind == "wall" or (structure.kind == "door" and not structure.get("open", false))) and next_pos.distance_to(structure.pos) < 29.0:
 				blocked = true
 				break
 		if not blocked:
@@ -301,6 +303,7 @@ func _build_hud() -> void:
 	_add_button("CARNE", Vector2(390, 366), Vector2(175, 48), _eat_meat, func(): pass)
 	_add_button("PORTA", Vector2(205, 474), Vector2(175, 48), _build_door, func(): pass)
 	_add_button("TELHADO", Vector2(205, 420), Vector2(175, 48), _build_roof, func(): pass)
+	_add_button("ABRIR/FECHAR", Vector2(205, 366), Vector2(175, 48), _toggle_nearest_door, func(): pass)
 	restart_button = Button.new()
 	restart_button.text = "RECOMEÇAR"
 	restart_button.position = Vector2(390, 260)
@@ -543,6 +546,24 @@ func _build_roof() -> void:
 	structures.append({"kind": "roof", "pos": player_pos + Vector2(0, 48)})
 	_save_game()
 	_notify("Telhado construído! Seu abrigo ganhou cobertura.")
+
+func _toggle_nearest_door() -> void:
+	var nearest_index := -1
+	var nearest_distance := 100.0
+	for i in range(structures.size()):
+		if structures[i].get("kind", "") != "door":
+			continue
+		var distance: float = player_pos.distance_to(structures[i].pos)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_index = i
+	if nearest_index < 0:
+		_notify("Nenhuma porta por perto.")
+		return
+	structures[nearest_index]["open"] = not structures[nearest_index].get("open", false)
+	_save_game()
+	_notify("Porta aberta." if structures[nearest_index]["open"] else "Porta fechada.")
+	queue_redraw()
 
 
 func _save_game() -> void:
