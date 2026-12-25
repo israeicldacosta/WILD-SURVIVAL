@@ -70,6 +70,10 @@ func _run_tests() -> void:
 	var roof_structures: Array = game.get("structures")
 	assert(roof_structures.size() == 4 and roof_structures[3].kind == "roof", "Building a roof must add a roof structure")
 	assert(inventory["wood"] == 0 and inventory["branch"] == 0, "Roof must consume five wood and two branches")
+	assert(bool(game.call("_is_player_under_roof")), "A nearby roof must shelter the player")
+	var roof_test_structures: Array = game.get("structures")
+	roof_test_structures.clear()
+	assert(not bool(game.call("_is_player_under_roof")), "Player must not be sheltered without a roof")
 
 	var shelter_test_pos: Vector2 = game.get("player_pos")
 	var shelter_wolves: Array = game.get("wolves")
