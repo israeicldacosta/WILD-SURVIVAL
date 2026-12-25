@@ -43,8 +43,8 @@ func _run_tests() -> void:
 	game.call("_gather")
 	assert(inventory["berries"] == 4, "Gathering a berry bush must add three berries")
 
-	var structures: Array = game.get("structures")
-	var fire_position: Vector2 = structures[1].pos
+	var all_structures: Array = game.get("structures")
+	var fire_position: Vector2 = all_structures[1].pos
 	var wolves: Array = game.get("wolves")
 	wolves.clear()
 	wolves.append({"pos": fire_position + Vector2(20, 0), "alive": true})
