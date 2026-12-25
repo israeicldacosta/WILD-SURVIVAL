@@ -51,3 +51,7 @@ The first original pixel-art set is stored in `assets/`:
 - `roof.svg` — wooden shelter roof
 
 The SVGs use crisp-edged pixel-style shapes and are loaded as in-game textures. Gameplay smoke tests verify that each asset imports successfully.
+
+
+## Responsive mobile HUD
+The HUD now scales proportionally to the active viewport and centers its 960×540 layout, preserving the relative positions of the touch controls and action buttons on different screen sizes. The layout updates when the viewport changes size.
