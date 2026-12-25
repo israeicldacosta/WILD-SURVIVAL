@@ -19,7 +19,7 @@ A mobile-first 2D top-down forest survival and base-building game made with **Go
 4. Press Play (F6/F5).
 
 ## Controls
-- Desktop: WASD or arrow keys to move; E to gather; buttons on the HUD to craft/build.
+- Desktop: WASD or arrow keys to move; E to gather, Q to craft the axe, R to build a wall, F to build a campfire and C to eat. HUD buttons are also available.
 - Mobile: on-screen directional pad and action buttons.
 
 ## Development
