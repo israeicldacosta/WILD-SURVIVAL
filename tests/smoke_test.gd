@@ -10,7 +10,9 @@ func _run_tests() -> void:
 		"res://assets/tree.svg",
 		"res://assets/rock.svg",
 		"res://assets/berry_bush.svg",
-		"res://assets/branch.svg"
+		"res://assets/branch.svg",
+		"res://assets/campfire.svg",
+		"res://assets/wall.svg"
 	]:
 		assert(ResourceLoader.exists(sprite_path), "Sprite asset must exist: " + sprite_path)
 		assert(load(sprite_path) is Texture2D, "Sprite must import as a texture: " + sprite_path)
