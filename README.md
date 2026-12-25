@@ -9,7 +9,8 @@ A mobile-first 2D top-down forest survival and base-building game made with **Go
 - Inventory counters
 - Craft a basic axe and a spear
 - Fight wolves and bears, collect meat, and eat to restore hunger
-- Place wooden barricades and campfires
+- Build modular shelters with wooden walls, doors and roofs
+- Place campfires to repel nearby predators
 - Day/night cycle
 - Wolves and bears become hostile at night; bears are slower but hit harder
 
@@ -20,7 +21,7 @@ A mobile-first 2D top-down forest survival and base-building game made with **Go
 4. Press Play (F6/F5).
 
 ## Controls
-- Desktop: WASD or arrow keys to move; E to gather, Q to craft the axe, R to build a wall, F to build a campfire and C to eat berries, V to craft a spear, X to attack, and HUD buttons are also available.
+- Desktop: WASD or arrow keys to move; E to gather, Q to craft the axe, R to build a wall, F to build a campfire, G to build a door, T to build a roof, C to eat berries, V to craft a spear, X to attack, and HUD buttons are also available.
 - Mobile: on-screen directional pad and action buttons.
 
 ## Development
@@ -46,5 +47,7 @@ The first original pixel-art set is stored in `assets/`:
 - `berry_bush.svg` — food source
 - `campfire.svg` — defensive light source
 - `wall.svg` — wooden barricade
+- `door.svg` — animal-blocking shelter door
+- `roof.svg` — wooden shelter roof
 
 The SVGs use crisp-edged pixel-style shapes and are loaded as in-game textures. Gameplay smoke tests verify that each asset imports successfully.
