@@ -21,7 +21,7 @@ A mobile-first 2D top-down forest survival and base-building game made with **Go
 4. Press Play (F6/F5).
 
 ## Controls
-- Desktop: WASD or arrow keys to move; E to gather, Q to craft the axe, R to build a wall, F to build a campfire, G to build a door, T to build a roof, C to eat berries, V to craft a spear, X to attack, and HUD buttons are also available.
+- Desktop: WASD or arrow keys to move; E to gather, Q to craft the axe, R to build a wall, F to build a campfire, G to build a door, H to open/close the nearest door, T to build a roof, C to eat berries, V to craft a spear, X to attack, and HUD buttons are also available.
 - Mobile: on-screen directional pad and action buttons.
 
 ## Development
@@ -55,3 +55,5 @@ The SVGs use crisp-edged pixel-style shapes and are loaded as in-game textures. 
 
 ## Responsive mobile HUD
 The HUD now scales proportionally to the active viewport and centers its 960×540 layout, preserving the relative positions of the touch controls and action buttons on different screen sizes. The layout updates when the viewport changes size.
+
+Doors can be opened to let the player and animals pass, then closed again to block predators.
