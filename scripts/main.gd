@@ -35,6 +35,8 @@ var message := "Explore the forest. Gather materials before nightfall."
 var message_timer := 5.0
 var autosave_timer := 0.0
 var hud: CanvasLayer
+var hud_layout_nodes: Array[Control] = []
+var hud_design_positions: Array[Vector2] = []
 var world_camera: Camera2D
 var status_label: Label
 var inventory_label: Label
@@ -283,6 +285,7 @@ func _build_hud() -> void:
 	message_label.position = Vector2(300, 12)
 	message_label.add_theme_color_override("font_color", Color.WHITE)
 	hud.add_child(message_label)
+	_register_hud_layout(message_label)
 	_add_button("▲", Vector2(82, 350), Vector2(54, 48), func(): _set_dir("up", true), func(): _set_dir("up", false))
 	_add_button("▼", Vector2(82, 452), Vector2(54, 48), func(): _set_dir("down", true), func(): _set_dir("down", false))
 	_add_button("◀", Vector2(25, 401), Vector2(54, 48), func(): _set_dir("left", true), func(): _set_dir("left", false))
@@ -305,6 +308,31 @@ func _build_hud() -> void:
 	restart_button.visible = false
 	restart_button.pressed.connect(_restart_game)
 	hud.add_child(restart_button)
+	_register_hud_layout(restart_button)
+	get_viewport().size_changed.connect(_layout_hud)
+	_layout_hud()
+
+func _register_hud_layout(control: Control) -> void:
+	hud_layout_nodes.append(control)
+	hud_design_positions.append(control.position)
+
+func _hud_scale_for_size(view_size: Vector2) -> float:
+	return minf(view_size.x / 960.0, view_size.y / 540.0)
+
+func _layout_hud() -> void:
+	if not is_instance_valid(hud):
+		return
+	var view_size := get_viewport().get_visible_rect().size
+	if view_size.x <= 0.0 or view_size.y <= 0.0:
+		return
+	var ui_scale := _hud_scale_for_size(view_size)
+	var offset := (view_size - Vector2(960.0, 540.0) * ui_scale) * 0.5
+	for i in range(hud_layout_nodes.size()):
+		var control := hud_layout_nodes[i]
+		if not is_instance_valid(control):
+			continue
+		control.scale = Vector2.ONE * ui_scale
+		control.position = hud_design_positions[i] * ui_scale + offset
 
 func _restart_game() -> void:
 	player_pos = Vector2(480, 270)
@@ -337,6 +365,7 @@ func _add_button(caption: String, pos: Vector2, size: Vector2, pressed: Callable
 	b.button_down.connect(pressed)
 	b.button_up.connect(released)
 	hud.add_child(b)
+	_register_hud_layout(b)
 
 func _set_dir(dir: String, value: bool) -> void:
 	held_dirs[dir] = value
