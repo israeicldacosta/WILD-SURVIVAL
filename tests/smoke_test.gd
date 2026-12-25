@@ -88,6 +88,12 @@ func _run_tests() -> void:
 	var wolf_before_door: Vector2 = shelter_wolves[0].pos
 	game.call("_update_wolves", 0.1)
 	assert(shelter_wolves[0].pos == wolf_before_door, "Closed shelter door must block animal movement")
+	game.call("_toggle_nearest_door")
+	assert(bool(shelter_structures[0].get("open", false)), "Nearby door must open when toggled")
+	game.call("_update_wolves", 0.1)
+	assert(shelter_wolves[0].pos != wolf_before_door, "Open shelter door must allow animal movement")
+	game.call("_toggle_nearest_door")
+	assert(not bool(shelter_structures[0].get("open", false)), "Nearby door must close when toggled again")
 
 	var player_position: Vector2 = game.get("player_pos")
 	var resources: Array = game.get("resources")
