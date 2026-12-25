@@ -13,7 +13,9 @@ func _run_tests() -> void:
 		"res://assets/berry_bush.svg",
 		"res://assets/branch.svg",
 		"res://assets/campfire.svg",
-		"res://assets/wall.svg"
+		"res://assets/wall.svg",
+		"res://assets/door.svg",
+		"res://assets/roof.svg"
 	]:
 		assert(ResourceLoader.exists(sprite_path), "Sprite asset must exist: " + sprite_path)
 		assert(load(sprite_path) is Texture2D, "Sprite must import as a texture: " + sprite_path)
@@ -54,6 +56,30 @@ func _run_tests() -> void:
 	game.call("_craft_axe")
 	assert(bool(game.get("has_axe")), "Crafting must unlock the axe")
 	assert(inventory["branch"] == 0 and inventory["stone"] == 0, "Crafting the axe must consume materials")
+
+	inventory["wood"] = 4
+	inventory["branch"] = 1
+	game.call("_build_door")
+	var door_structures: Array = game.get("structures")
+	assert(door_structures.size() == 3 and door_structures[2].kind == "door", "Building a door must add a door structure")
+	assert(inventory["wood"] == 0 and inventory["branch"] == 0, "Door must consume four wood and one branch")
+
+	inventory["wood"] = 5
+	inventory["branch"] = 2
+	game.call("_build_roof")
+	var roof_structures: Array = game.get("structures")
+	assert(roof_structures.size() == 4 and roof_structures[3].kind == "roof", "Building a roof must add a roof structure")
+	assert(inventory["wood"] == 0 and inventory["branch"] == 0, "Roof must consume five wood and two branches")
+
+	var shelter_structures: Array = game.get("structures")
+	shelter_structures.clear()
+	shelter_structures.append({"kind": "door", "pos": player_position + Vector2(42, 0)})
+	wolves.clear()
+	wolves.append({"kind": "wolf", "pos": player_position + Vector2(77, 0), "alive": true, "health": 40.0})
+	game.set("elapsed", 150.0)
+	var wolf_before_door: Vector2 = wolves[0].pos
+	game.call("_update_wolves", 0.1)
+	assert(wolves[0].pos == wolf_before_door, "Closed shelter door must block animal movement")
 
 	var player_position: Vector2 = game.get("player_pos")
 	var resources: Array = game.get("resources")
