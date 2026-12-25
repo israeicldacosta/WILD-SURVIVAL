@@ -145,6 +145,21 @@ func _run_tests() -> void:
 	var bear_end: Vector2 = wolves[0].pos
 	assert(bear_end.distance_to(player_position) < bear_start.distance_to(player_position), "Bear must pursue player at night")
 
+	inventory["berries"] = 2
+	inventory["branch"] = 2
+	game.call("_craft_bandage")
+	assert(int(inventory.get("bandages", 0)) == 1, "Crafting must create one bandage")
+	assert(inventory["berries"] == 0 and inventory["branch"] == 0, "Bandage crafting must consume two berries and two branches")
+	game.set("health", 60.0)
+	game.call("_use_bandage")
+	assert(is_equal_approx(float(game.get("health")), 95.0), "Using a bandage must restore 35 health")
+	assert(int(inventory["bandages"]) == 0, "Using a bandage must consume one bandage")
+	game.set("health", 80.0)
+	inventory["bandages"] = 1
+	game.call("_use_bandage")
+	assert(is_equal_approx(float(game.get("health")), 100.0), "Bandage healing must not exceed maximum health")
+	assert(int(inventory["bandages"]) == 0, "Bandage must be consumed when healing below max health")
+
 	inventory["branch"] = 3
 	inventory["stone"] = 2
 	game.call("_craft_spear")
