@@ -27,6 +27,8 @@ func _run_tests() -> void:
 	await process_frame
 
 	assert(game.get("hud") != null, "HUD must be created")
+	assert(is_equal_approx(float(game.call("_hud_scale_for_size", Vector2(720, 1280))), 0.75), "HUD must scale down for portrait/narrow displays")
+	assert(is_equal_approx(float(game.call("_hud_scale_for_size", Vector2(1280, 720))), 4.0 / 3.0), "HUD must scale up for wider displays")
 	var spawned_animals: Array = game.get("wolves")
 	var has_bear := false
 	for animal in spawned_animals:
