@@ -86,6 +86,24 @@ func _process(delta: float) -> void:
 	_update_hud()
 	queue_redraw()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if game_over or not (event is InputEventKey):
+		return
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+	match key_event.keycode:
+		KEY_E:
+			_gather()
+		KEY_Q:
+			_craft_axe()
+		KEY_R:
+			_build_wall()
+		KEY_F:
+			_build_fire()
+		KEY_C:
+			_eat_berries()
+
 func _is_night() -> bool:
 	return fposmod(elapsed, DAY_LENGTH) >= DAY_LENGTH * 0.62
 
