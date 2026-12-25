@@ -14,6 +14,8 @@ const BERRY_SPRITE: Texture2D = preload("res://assets/berry_bush.svg")
 const BRANCH_SPRITE: Texture2D = preload("res://assets/branch.svg")
 const CAMPFIRE_SPRITE: Texture2D = preload("res://assets/campfire.svg")
 const WALL_SPRITE: Texture2D = preload("res://assets/wall.svg")
+const DOOR_SPRITE: Texture2D = preload("res://assets/door.svg")
+const ROOF_SPRITE: Texture2D = preload("res://assets/roof.svg")
 
 var player_pos := Vector2(480, 270)
 var move_input := Vector2.ZERO
@@ -113,6 +115,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_craft_spear()
 		KEY_X:
 			_attack()
+		KEY_G:
+			_build_door()
+		KEY_T:
+			_build_roof()
 
 func _is_night() -> bool:
 	return fposmod(elapsed, DAY_LENGTH) >= DAY_LENGTH * 0.62
@@ -171,7 +177,7 @@ func _update_wolves(delta: float) -> void:
 			next_pos += wander * 18.0 * delta
 		var blocked := false
 		for structure in structures:
-			if structure.kind == "wall" and next_pos.distance_to(structure.pos) < 29.0:
+			if structure.kind in ["wall", "door"] and next_pos.distance_to(structure.pos) < 29.0:
 				blocked = true
 				break
 		if not blocked:
@@ -210,10 +216,11 @@ func _draw() -> void:
 				draw_texture_rect(BERRY_SPRITE, Rect2(p - Vector2(16, 16), Vector2(32, 32)), false)
 	for s in structures:
 		var p: Vector2 = s.pos
-		if s.kind == "wall":
-			draw_texture_rect(WALL_SPRITE, Rect2(p - Vector2(24, 12), Vector2(48, 24)), false)
-		else:
-			draw_texture_rect(CAMPFIRE_SPRITE, Rect2(p - Vector2(18, 18), Vector2(36, 36)), false)
+		match s.kind:
+			"wall": draw_texture_rect(WALL_SPRITE, Rect2(p - Vector2(24, 12), Vector2(48, 24)), false)
+			"door": draw_texture_rect(DOOR_SPRITE, Rect2(p - Vector2(18, 25), Vector2(36, 50)), false)
+			"roof": draw_texture_rect(ROOF_SPRITE, Rect2(p - Vector2(38, 28), Vector2(76, 56)), false)
+			"fire": draw_texture_rect(CAMPFIRE_SPRITE, Rect2(p - Vector2(18, 18), Vector2(36, 36)), false)
 	for wolf in wolves:
 		if wolf.alive:
 			var p: Vector2 = wolf.pos
@@ -281,6 +288,8 @@ func _build_hud() -> void:
 	_add_button("LANÇA", Vector2(390, 474), Vector2(175, 48), _craft_spear, func(): pass)
 	_add_button("ATACAR", Vector2(390, 420), Vector2(175, 48), _attack, func(): pass)
 	_add_button("CARNE", Vector2(390, 366), Vector2(175, 48), _eat_meat, func(): pass)
+	_add_button("PORTA", Vector2(205, 474), Vector2(175, 48), _build_door, func(): pass)
+	_add_button("TELHADO", Vector2(205, 420), Vector2(175, 48), _build_roof, func(): pass)
 	restart_button = Button.new()
 	restart_button.text = "RECOMEÇAR"
 	restart_button.position = Vector2(390, 260)
@@ -477,6 +486,26 @@ func _build_fire() -> void:
 	structures.append({"kind": "fire", "pos": player_pos + Vector2(0, 42)})
 	_save_game()
 	_notify("Fogueira acesa. Ela vai ajudar a iluminar seu abrigo!")
+
+func _build_door() -> void:
+	if inventory.get("wood", 0) < 4 or inventory.get("branch", 0) < 1:
+		_notify("Porta: precisa de 4 madeiras e 1 galho.")
+		return
+	inventory.wood -= 4
+	inventory.branch -= 1
+	structures.append({"kind": "door", "pos": player_pos + Vector2(42, 0)})
+	_save_game()
+	_notify("Porta instalada! Ela bloqueia a passagem dos animais.")
+
+func _build_roof() -> void:
+	if inventory.get("wood", 0) < 5 or inventory.get("branch", 0) < 2:
+		_notify("Telhado: precisa de 5 madeiras e 2 galhos.")
+		return
+	inventory.wood -= 5
+	inventory.branch -= 2
+	structures.append({"kind": "roof", "pos": player_pos + Vector2(0, 48)})
+	_save_game()
+	_notify("Telhado construído! Seu abrigo ganhou cobertura.")
 
 
 func _save_game() -> void:
