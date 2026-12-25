@@ -40,3 +40,11 @@ Use this checklist when opening the project in Godot 4.
 ## Display
 - [ ] Confirm Android launches in landscape orientation.
 - [ ] Confirm camera stops at the forest boundaries.
+
+
+## Combat and food playtest
+- [ ] Craft a spear with 3 branches and 2 stones.
+- [ ] Attack a nearby wolf with the spear.
+- [ ] Confirm defeated wolves drop 2 meat and bears drop 3 meat.
+- [ ] Eat meat and confirm hunger increases by 40.
+- [ ] Confirm attacks have a short cooldown and cannot hit animals outside range.
