@@ -7,6 +7,7 @@ func _run_tests() -> void:
 	for sprite_path in [
 		"res://assets/player.svg",
 		"res://assets/wolf.svg",
+		"res://assets/bear.svg",
 		"res://assets/tree.svg",
 		"res://assets/rock.svg",
 		"res://assets/berry_bush.svg",
@@ -24,6 +25,11 @@ func _run_tests() -> void:
 	await process_frame
 
 	assert(game.get("hud") != null, "HUD must be created")
+	var spawned_animals: Array = game.get("wolves")
+	var has_bear := false
+	for animal in spawned_animals:
+		if animal.get("kind", "wolf") == "bear": has_bear = true
+	assert(has_bear, "Forest must spawn at least one bear")
 	var inventory: Dictionary = game.get("inventory")
 	inventory["berries"] = 2
 	game.set("hunger", 50.0)
@@ -73,6 +79,16 @@ func _run_tests() -> void:
 	game.call("_update_wolves", 0.5)
 	var after_fire_distance: float = wolves[0].pos.distance_to(fire_position)
 	assert(after_fire_distance > before_fire_distance, "Wolves must move away from a nearby campfire")
+
+	var mutable_structures: Array = game.get("structures")
+	mutable_structures.clear()
+	wolves.clear()
+	game.set("elapsed", 150.0)
+	var bear_start: Vector2 = player_position + Vector2(200, 0)
+	wolves.append({"kind": "bear", "pos": bear_start, "alive": true})
+	game.call("_update_wolves", 1.0)
+	var bear_end: Vector2 = wolves[0].pos
+	assert(bear_end.distance_to(player_position) < bear_start.distance_to(player_position), "Bear must pursue player at night")
 
 	game.call("_save_game")
 	game.set("health", 12.0)
