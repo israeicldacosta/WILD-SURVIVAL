@@ -13,6 +13,8 @@ A mobile-first 2D top-down forest survival and base-building game made with **Go
 - Place campfires to repel nearby predators
 - Day/night cycle
 - Wolves and bears become hostile at night; bears are slower but hit harder
+- Subtle bobbing walk animation for the survivor and animals
+- Short slash, impact flash and hit feedback when attacking
 
 ## Run
 1. Install Godot 4.4 or newer.
