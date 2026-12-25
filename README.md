@@ -27,3 +27,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [agents/TEAM.md](agents/TEA
 
 ## License
 Original source code: MIT. Art/audio from third parties will be included only after license verification.
+
+## Automated validation
+
+Every push to `main` and pull request runs Godot 4.4.1 in headless mode. The workflow imports the project, checks for script/parser errors, and launches the game for a short smoke test.
+
+See [the latest validation run](https://github.com/israeicldacosta/WILD-SURVIVAL/actions/workflows/godot-validation.yml).
