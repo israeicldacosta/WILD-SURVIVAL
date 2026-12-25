@@ -33,3 +33,14 @@ Original source code: MIT. Art/audio from third parties will be included only af
 Every push to `main` and pull request runs Godot 4.4.1 in headless mode. The workflow imports the project, checks for script/parser errors, and launches the game for a short smoke test.
 
 See [the latest validation run](https://github.com/israeicldacosta/WILD-SURVIVAL/actions/workflows/godot-validation.yml).
+
+## Pixel art assets
+The first original pixel-art set is stored in `assets/`:
+- `player.svg` — survivor character
+- `wolf.svg` — night predator
+- `tree.svg` — harvestable tree
+- `rock.svg` — stone resource
+- `branch.svg` — wood branch
+- `berry_bush.svg` — food source
+
+The SVGs use crisp-edged pixel-style shapes and are loaded as in-game textures. Gameplay smoke tests verify that each asset imports successfully.
