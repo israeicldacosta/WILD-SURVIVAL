@@ -7,6 +7,7 @@ const INTERACT_RANGE := 78.0
 const SAVE_PATH := "user://wild_survival_save.cfg"
 const PLAYER_SPRITE: Texture2D = preload("res://assets/player.svg")
 const WOLF_SPRITE: Texture2D = preload("res://assets/wolf.svg")
+const BEAR_SPRITE: Texture2D = preload("res://assets/bear.svg")
 const TREE_SPRITE: Texture2D = preload("res://assets/tree.svg")
 const ROCK_SPRITE: Texture2D = preload("res://assets/rock.svg")
 const BERRY_SPRITE: Texture2D = preload("res://assets/berry_bush.svg")
@@ -129,12 +130,16 @@ func _generate_forest() -> void:
 
 func _create_wolves() -> void:
 	for i in range(3):
-		wolves.append({"pos": Vector2(randf_range(850, 1900), randf_range(250, 1200)), "alive": true})
+		wolves.append({"kind": "wolf", "pos": Vector2(randf_range(850, 1900), randf_range(250, 1200)), "alive": true})
+	wolves.append({"kind": "bear", "pos": Vector2(randf_range(1500, 2050), randf_range(950, 1380)), "alive": true})
 
 func _update_wolves(delta: float) -> void:
 	for wolf in wolves:
 		if not wolf.alive: continue
 		var p: Vector2 = wolf.pos
+		var animal_kind: String = wolf.get("kind", "wolf")
+		var chase_speed: float = 58.0 if animal_kind == "bear" else 92.0
+		var attack_damage: float = 28.0 if animal_kind == "bear" else 18.0
 		var nearest_fire := 99999.0
 		var nearest_fire_pos := Vector2.ZERO
 		for structure in structures:
@@ -151,9 +156,9 @@ func _update_wolves(delta: float) -> void:
 			next_pos += away_from_fire * 105.0 * delta
 		elif _is_night() and p.distance_to(player_pos) < 520.0:
 			var toward_player := (player_pos - p).normalized()
-			next_pos += toward_player * 92.0 * delta
+			next_pos += toward_player * chase_speed * delta
 			if next_pos.distance_to(player_pos) < 34.0:
-				health = maxf(0.0, health - 18.0 * delta)
+				health = maxf(0.0, health - attack_damage * delta)
 		else:
 			var wander := Vector2(sin(elapsed + p.x), cos(elapsed + p.y)).normalized()
 			next_pos += wander * 18.0 * delta
@@ -205,7 +210,9 @@ func _draw() -> void:
 	for wolf in wolves:
 		if wolf.alive:
 			var p: Vector2 = wolf.pos
-			draw_texture_rect(WOLF_SPRITE, Rect2(p - Vector2(18, 18), Vector2(36, 36)), false)
+			var animal_texture: Texture2D = BEAR_SPRITE if wolf.get("kind", "wolf") == "bear" else WOLF_SPRITE
+			var animal_size := Vector2(44, 44) if wolf.get("kind", "wolf") == "bear" else Vector2(36, 36)
+			draw_texture_rect(animal_texture, Rect2(p - animal_size * 0.5, animal_size), false)
 	# Player
 	draw_texture_rect(PLAYER_SPRITE, Rect2(player_pos - Vector2(20, 20), Vector2(40, 40)), false)
 	# Night ambience darkens the terrain while keeping characters and objects readable.
@@ -220,7 +227,9 @@ func _draw() -> void:
 			draw_texture_rect(CAMPFIRE_SPRITE, Rect2(p - Vector2(18, 18), Vector2(36, 36)), false)
 	for wolf in wolves:
 		if wolf.alive:
-			draw_texture_rect(WOLF_SPRITE, Rect2(wolf.pos - Vector2(18, 18), Vector2(36, 36)), false)
+			var animal_texture: Texture2D = BEAR_SPRITE if wolf.get("kind", "wolf") == "bear" else WOLF_SPRITE
+			var animal_size := Vector2(44, 44) if wolf.get("kind", "wolf") == "bear" else Vector2(36, 36)
+			draw_texture_rect(animal_texture, Rect2(wolf.pos - animal_size * 0.5, animal_size), false)
 	draw_texture_rect(PLAYER_SPRITE, Rect2(player_pos - Vector2(20, 20), Vector2(40, 40)), false)
 
 func _build_hud() -> void:
@@ -451,5 +460,7 @@ func _load_game() -> void:
 			if item is Dictionary: structures.append(item)
 	if saved_wolves is Array:
 		for item in saved_wolves:
-			if item is Dictionary: wolves.append(item)
+			if item is Dictionary:
+				if not item.has("kind"): item["kind"] = "wolf"
+				wolves.append(item)
 	world_camera.position = player_pos
