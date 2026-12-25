@@ -11,6 +11,8 @@ const TREE_SPRITE: Texture2D = preload("res://assets/tree.svg")
 const ROCK_SPRITE: Texture2D = preload("res://assets/rock.svg")
 const BERRY_SPRITE: Texture2D = preload("res://assets/berry_bush.svg")
 const BRANCH_SPRITE: Texture2D = preload("res://assets/branch.svg")
+const CAMPFIRE_SPRITE: Texture2D = preload("res://assets/campfire.svg")
+const WALL_SPRITE: Texture2D = preload("res://assets/wall.svg")
 
 var player_pos := Vector2(480, 270)
 var move_input := Vector2.ZERO
@@ -197,11 +199,9 @@ func _draw() -> void:
 	for s in structures:
 		var p: Vector2 = s.pos
 		if s.kind == "wall":
-			draw_rect(Rect2(p - Vector2(18, 9), Vector2(36, 18)), Color("#98633d"))
-			draw_line(p + Vector2(-15, -5), p + Vector2(15, -5), Color("#c18b56"), 3.0)
+			draw_texture_rect(WALL_SPRITE, Rect2(p - Vector2(24, 12), Vector2(48, 24)), false)
 		else:
-			draw_circle(p, 17, Color("#d36e32"))
-			draw_circle(p, 9, Color("#ffd36a"))
+			draw_texture_rect(CAMPFIRE_SPRITE, Rect2(p - Vector2(18, 18), Vector2(36, 36)), false)
 	for wolf in wolves:
 		if wolf.alive:
 			var p: Vector2 = wolf.pos
@@ -215,10 +215,9 @@ func _draw() -> void:
 	for s in structures:
 		var p: Vector2 = s.pos
 		if s.kind == "wall":
-			draw_rect(Rect2(p - Vector2(18, 9), Vector2(36, 18)), Color("#98633d"))
+			draw_texture_rect(WALL_SPRITE, Rect2(p - Vector2(24, 12), Vector2(48, 24)), false)
 		else:
-			draw_circle(p, 17, Color("#d36e32"))
-			draw_circle(p, 9, Color("#ffd36a"))
+			draw_texture_rect(CAMPFIRE_SPRITE, Rect2(p - Vector2(18, 18), Vector2(36, 36)), false)
 	for wolf in wolves:
 		if wolf.alive:
 			draw_texture_rect(WOLF_SPRITE, Rect2(wolf.pos - Vector2(18, 18), Vector2(36, 36)), false)
