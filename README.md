@@ -10,7 +10,7 @@ A mobile-first 2D top-down forest survival and base-building game made with **Go
 - Craft a basic axe
 - Place wooden barricades and campfires
 - Day/night cycle
-- Wolves become hostile at night
+- Wolves and bears become hostile at night; bears are slower but hit harder
 
 ## Run
 1. Install Godot 4.4 or newer.
@@ -37,7 +37,8 @@ See [the latest validation run](https://github.com/israeicldacosta/WILD-SURVIVAL
 ## Pixel art assets
 The first original pixel-art set is stored in `assets/`:
 - `player.svg` — survivor character
-- `wolf.svg` — night predator
+- `wolf.svg` — fast night predator
+- `bear.svg` — stronger, slower predator
 - `tree.svg` — harvestable tree
 - `rock.svg` — stone resource
 - `branch.svg` — wood branch
