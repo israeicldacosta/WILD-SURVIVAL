@@ -24,6 +24,40 @@ func _run_tests() -> void:
 	assert(structures.size() == 1, "Building a wall must add one structure")
 	assert(inventory["wood"] == 0, "Building a wall must consume three wood")
 
+	inventory["wood"] = 2
+	inventory["branch"] = 4
+	game.call("_build_fire")
+	var fire_structures: Array = game.get("structures")
+	assert(fire_structures.size() == 2, "Building a campfire must add a fire structure")
+	assert(inventory["wood"] == 0 and inventory["branch"] == 2, "Campfire must consume its materials")
+
+	inventory["stone"] = 2
+	game.call("_craft_axe")
+	assert(bool(game.get("has_axe")), "Crafting must unlock the axe")
+	assert(inventory["branch"] == 0 and inventory["stone"] == 0, "Crafting the axe must consume materials")
+
+	var player_position: Vector2 = game.get("player_pos")
+	var resources: Array = game.get("resources")
+	resources.clear()
+	resources.append({"kind": "berry", "pos": player_position + Vector2(10, 0), "alive": true})
+	game.call("_gather")
+	assert(inventory["berries"] == 4, "Gathering a berry bush must add three berries")
+
+	var structures: Array = game.get("structures")
+	var fire_position: Vector2 = structures[1].pos
+	var wolves: Array = game.get("wolves")
+	wolves.clear()
+	wolves.append({"pos": fire_position + Vector2(20, 0), "alive": true})
+	var before_fire_distance: float = wolves[0].pos.distance_to(fire_position)
+	game.call("_update_wolves", 0.5)
+	var after_fire_distance: float = wolves[0].pos.distance_to(fire_position)
+	assert(after_fire_distance > before_fire_distance, "Wolves must move away from a nearby campfire")
+
+	game.call("_save_game")
+	game.set("health", 12.0)
+	game.call("_load_game")
+	assert(is_equal_approx(float(game.get("health")), 100.0), "Loading must restore saved health")
+
 	game.call("_restart_game")
 	assert(not bool(game.get("game_over")), "Restart must clear game-over state")
 	assert(is_equal_approx(float(game.get("health")), 100.0), "Restart must restore health")
