@@ -123,6 +123,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _is_night() -> bool:
 	return fposmod(elapsed, DAY_LENGTH) >= DAY_LENGTH * 0.62
 
+func _is_player_under_roof() -> bool:
+	for structure in structures:
+		if structure.get("kind", "") == "roof" and player_pos.distance_to(structure.pos) <= 65.0:
+			return true
+	return false
+
 func _time_text() -> String:
 	var phase := fposmod(elapsed, DAY_LENGTH) / DAY_LENGTH
 	var hour := int(6.0 + phase * 24.0) % 24
@@ -170,7 +176,7 @@ func _update_wolves(delta: float) -> void:
 		elif _is_night() and p.distance_to(player_pos) < 520.0:
 			var toward_player := (player_pos - p).normalized()
 			next_pos += toward_player * chase_speed * delta
-			if next_pos.distance_to(player_pos) < 34.0:
+			if next_pos.distance_to(player_pos) < 34.0 and not _is_player_under_roof():
 				health = maxf(0.0, health - attack_damage * delta)
 		else:
 			var wander := Vector2(sin(elapsed + p.x), cos(elapsed + p.y)).normalized()
