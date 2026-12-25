@@ -48,3 +48,11 @@ Use this checklist when opening the project in Godot 4.
 - [ ] Confirm defeated wolves drop 2 meat and bears drop 3 meat.
 - [ ] Eat meat and confirm hunger increases by 40.
 - [ ] Confirm attacks have a short cooldown and cannot hit animals outside range.
+
+
+## Modular shelter playtest
+- [ ] Build a door with 4 wood and 1 branch.
+- [ ] Confirm a closed door blocks wolves and bears.
+- [ ] Build a roof with 5 wood and 2 branches.
+- [ ] Confirm walls, doors and roofs remain after saving and reloading.
+- [ ] Confirm door and roof sprites remain visible at night.
