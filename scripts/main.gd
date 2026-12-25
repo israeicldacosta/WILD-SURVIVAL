@@ -235,10 +235,11 @@ func _draw() -> void:
 	# Repaint interactable objects above the night tint for visibility.
 	for s in structures:
 		var p: Vector2 = s.pos
-		if s.kind == "wall":
-			draw_texture_rect(WALL_SPRITE, Rect2(p - Vector2(24, 12), Vector2(48, 24)), false)
-		else:
-			draw_texture_rect(CAMPFIRE_SPRITE, Rect2(p - Vector2(18, 18), Vector2(36, 36)), false)
+		match s.kind:
+			"wall": draw_texture_rect(WALL_SPRITE, Rect2(p - Vector2(24, 12), Vector2(48, 24)), false)
+			"door": draw_texture_rect(DOOR_SPRITE, Rect2(p - Vector2(18, 25), Vector2(36, 50)), false)
+			"roof": draw_texture_rect(ROOF_SPRITE, Rect2(p - Vector2(38, 28), Vector2(76, 56)), false)
+			"fire": draw_texture_rect(CAMPFIRE_SPRITE, Rect2(p - Vector2(18, 18), Vector2(36, 36)), false)
 	for wolf in wolves:
 		if wolf.alive:
 			var animal_texture: Texture2D = BEAR_SPRITE if wolf.get("kind", "wolf") == "bear" else WOLF_SPRITE
