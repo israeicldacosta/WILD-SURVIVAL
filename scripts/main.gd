@@ -4,6 +4,7 @@ extends Node2D
 const WORLD_SIZE := Vector2(2200, 1500)
 const DAY_LENGTH := 180.0
 const INTERACT_RANGE := 78.0
+const SAVE_PATH := "user://wild_survival_save.cfg"
 
 var player_pos := Vector2(480, 270)
 var move_input := Vector2.ZERO
@@ -18,6 +19,7 @@ var game_over := false
 var restart_button: Button
 var message := "Explore the forest. Gather materials before nightfall."
 var message_timer := 5.0
+var autosave_timer := 0.0
 var hud: CanvasLayer
 var world_camera: Camera2D
 var status_label: Label
@@ -42,12 +44,19 @@ func _ready() -> void:
 	world_camera.make_current()
 	_generate_forest()
 	_create_wolves()
+	_load_game()
 	_build_hud()
+	if game_over:
+		restart_button.visible = true
 	queue_redraw()
 
 func _process(delta: float) -> void:
 	elapsed += delta
 	message_timer = maxf(0.0, message_timer - delta)
+	autosave_timer += delta
+	if autosave_timer >= 10.0:
+		_save_game()
+		autosave_timer = 0.0
 	if game_over:
 		_update_hud()
 		return
@@ -245,6 +254,7 @@ func _restart_game() -> void:
 	_create_wolves()
 	world_camera.position = player_pos
 	restart_button.visible = false
+	_save_game()
 	_notify("Nova tentativa! Prepare seu abrigo antes da noite.")
 
 func _add_button(caption: String, pos: Vector2, size: Vector2, pressed: Callable, released: Callable) -> void:
@@ -309,6 +319,7 @@ func _gather() -> void:
 			inventory.branch += 2
 			_notify("Galhos coletados: +2.")
 	resources[index].alive = false
+	_save_game()
 
 func _craft_axe() -> void:
 	if has_axe:
@@ -317,6 +328,7 @@ func _craft_axe() -> void:
 		inventory.branch -= 2
 		inventory.stone -= 2
 		has_axe = true
+		_save_game()
 		_notify("Machado improvisado fabricado!")
 	else:
 		_notify("Machado: precisa de 2 galhos e 2 pedras.")
@@ -327,6 +339,7 @@ func _build_wall() -> void:
 		return
 	inventory.wood -= 3
 	structures.append({"kind": "wall", "pos": player_pos + Vector2(42, 0)})
+	_save_game()
 	_notify("Barricada construída!")
 
 func _build_fire() -> void:
@@ -336,4 +349,48 @@ func _build_fire() -> void:
 	inventory.wood -= 2
 	inventory.branch -= 2
 	structures.append({"kind": "fire", "pos": player_pos + Vector2(0, 42)})
+	_save_game()
 	_notify("Fogueira acesa. Ela vai ajudar a iluminar seu abrigo!")
+
+
+func _save_game() -> void:
+	var config := ConfigFile.new()
+	config.set_value("player", "position", player_pos)
+	config.set_value("player", "inventory", inventory)
+	config.set_value("player", "health", health)
+	config.set_value("player", "has_axe", has_axe)
+	config.set_value("player", "game_over", game_over)
+	config.set_value("world", "elapsed", elapsed)
+	config.set_value("world", "resources", resources)
+	config.set_value("world", "structures", structures)
+	config.set_value("world", "wolves", wolves)
+	var error := config.save(SAVE_PATH)
+	if error != OK:
+		push_warning("Não foi possível salvar a partida: %s" % error)
+
+func _load_game() -> void:
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		return
+	player_pos = config.get_value("player", "position", player_pos)
+	inventory = config.get_value("player", "inventory", inventory)
+	health = float(config.get_value("player", "health", health))
+	has_axe = bool(config.get_value("player", "has_axe", has_axe))
+	game_over = bool(config.get_value("player", "game_over", game_over))
+	elapsed = float(config.get_value("world", "elapsed", elapsed))
+	var saved_resources: Variant = config.get_value("world", "resources", resources)
+	var saved_structures: Variant = config.get_value("world", "structures", structures)
+	var saved_wolves: Variant = config.get_value("world", "wolves", wolves)
+	resources.clear()
+	structures.clear()
+	wolves.clear()
+	if saved_resources is Array:
+		for item in saved_resources:
+			if item is Dictionary: resources.append(item)
+	if saved_structures is Array:
+		for item in saved_structures:
+			if item is Dictionary: structures.append(item)
+	if saved_wolves is Array:
+		for item in saved_wolves:
+			if item is Dictionary: wolves.append(item)
+	world_camera.position = player_pos
