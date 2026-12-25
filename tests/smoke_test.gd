@@ -54,6 +54,14 @@ func _run_tests() -> void:
 	game.call("_gather")
 	assert(inventory["berries"] == 4, "Gathering a berry bush must add three berries")
 
+	game.set("hunger", 70.0)
+	var eat_key := InputEventKey.new()
+	eat_key.keycode = KEY_C
+	eat_key.pressed = true
+	game.call("_unhandled_input", eat_key)
+	assert(inventory["berries"] == 3, "C keyboard shortcut must eat one berry")
+	assert(is_equal_approx(float(game.get("hunger")), 98.0), "Keyboard eating must restore hunger")
+
 	var all_structures: Array = game.get("structures")
 	var fire_position: Vector2 = all_structures[1].pos
 	var wolves: Array = game.get("wolves")
