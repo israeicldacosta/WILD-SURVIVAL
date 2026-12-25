@@ -63,3 +63,6 @@ Use this checklist when opening the project in Godot 4.
 - [ ] Check HUD on a narrow Android landscape screen.
 - [ ] Confirm action buttons remain visible and touchable after scaling.
 - [ ] Rotate or resize the game window and confirm the HUD recenters.
+
+- [ ] Open a nearby door with the ABRIR/FECHAR button and confirm animals can pass.
+- [ ] Close the door again and confirm it blocks animals.
