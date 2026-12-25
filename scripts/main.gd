@@ -88,11 +88,20 @@ func _update_wolves(delta: float) -> void:
 		if not wolf.alive: continue
 		var p: Vector2 = wolf.pos
 		var nearest_fire := 99999.0
+		var nearest_fire_pos := Vector2.ZERO
 		for structure in structures:
 			if structure.kind == "fire":
-				nearest_fire = minf(nearest_fire, p.distance_to(structure.pos))
+				var fire_distance: float = p.distance_to(structure.pos)
+				if fire_distance < nearest_fire:
+					nearest_fire = fire_distance
+					nearest_fire_pos = structure.pos
 		var next_pos := p
-		if _is_night() and p.distance_to(player_pos) < 520.0 and nearest_fire > 145.0:
+		if nearest_fire < 145.0:
+			var away_from_fire := (p - nearest_fire_pos).normalized()
+			if away_from_fire == Vector2.ZERO:
+				away_from_fire = Vector2.RIGHT
+			next_pos += away_from_fire * 105.0 * delta
+		elif _is_night() and p.distance_to(player_pos) < 520.0:
 			var toward_player := (player_pos - p).normalized()
 			next_pos += toward_player * 92.0 * delta
 			if next_pos.distance_to(player_pos) < 34.0:
@@ -160,9 +169,25 @@ func _draw() -> void:
 	draw_circle(player_pos, 11, Color("#e3b28a"))
 	draw_rect(Rect2(player_pos.x - 8, player_pos.y - 2, 16, 15), Color("#3c6680"))
 	draw_circle(player_pos + Vector2(-4, -2), 1.5, Color("#222222"))
-	# Darkness overlay drawn last; campfires remain visible
+	# Night ambience darkens the terrain while keeping characters and objects readable.
 	if _is_night():
-		draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color(0.035, 0.045, 0.12, 0.48), true)
+		draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color(0.035, 0.045, 0.12, 0.34), true)
+	# Repaint interactable objects above the night tint for visibility.
+	for s in structures:
+		var p: Vector2 = s.pos
+		if s.kind == "wall":
+			draw_rect(Rect2(p - Vector2(18, 9), Vector2(36, 18)), Color("#98633d"))
+		else:
+			draw_circle(p, 17, Color("#d36e32"))
+			draw_circle(p, 9, Color("#ffd36a"))
+	for wolf in wolves:
+		if wolf.alive:
+			draw_circle(wolf.pos, 13, Color("#55515a"))
+			draw_circle(wolf.pos + Vector2(-4, -2), 2, Color("#e6c46c"))
+			draw_circle(wolf.pos + Vector2(4, -2), 2, Color("#e6c46c"))
+	draw_circle(player_pos + Vector2(0, 7), 12, Color("#25352a"))
+	draw_circle(player_pos, 11, Color("#e3b28a"))
+	draw_rect(Rect2(player_pos.x - 8, player_pos.y - 2, 16, 15), Color("#3c6680"))
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
@@ -210,6 +235,8 @@ func _restart_game() -> void:
 	health = 100.0
 	has_axe = false
 	game_over = false
+	held_dirs = {"up": false, "down": false, "left": false, "right": false}
+	joystick_vector = Vector2.ZERO
 	_generate_forest()
 	_create_wolves()
 	world_camera.position = player_pos
