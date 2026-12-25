@@ -426,9 +426,15 @@ func _load_game() -> void:
 	if config.load(SAVE_PATH) != OK:
 		return
 	player_pos = config.get_value("player", "position", player_pos)
+	player_pos.x = clampf(player_pos.x, 30.0, WORLD_SIZE.x - 30.0)
+	player_pos.y = clampf(player_pos.y, 30.0, WORLD_SIZE.y - 30.0)
 	inventory = config.get_value("player", "inventory", inventory)
-	health = float(config.get_value("player", "health", health))
-	hunger = float(config.get_value("player", "hunger", hunger))
+	# Migrate older save files created before food was introduced.
+	for item_key in ["wood", "branch", "stone", "berries"]:
+		if not inventory.has(item_key):
+			inventory[item_key] = 0
+	health = clampf(float(config.get_value("player", "health", health)), 0.0, 100.0)
+	hunger = clampf(float(config.get_value("player", "hunger", hunger)), 0.0, 100.0)
 	has_axe = bool(config.get_value("player", "has_axe", has_axe))
 	game_over = bool(config.get_value("player", "game_over", game_over))
 	elapsed = float(config.get_value("world", "elapsed", elapsed))
